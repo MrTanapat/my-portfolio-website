@@ -1,0 +1,200 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import type { MediaAsset } from "@prisma/client";
+import {
+  Check,
+  Copy,
+  FileText,
+  HardDrive,
+  Loader2,
+  Trash2,
+  UploadCloud,
+} from "lucide-react";
+import { deleteMediaAssetAction } from "@/actions/admin";
+import { Badge, Button, Card } from "@/components/ui/primitives";
+import { formatBytes, formatDate } from "@/lib/utils";
+
+export function MediaLibraryManager({
+  initialAssets,
+  googleDriveEnabled,
+}: {
+  initialAssets: MediaAsset[];
+  googleDriveEnabled: boolean;
+}) {
+  const router = useRouter();
+  const [uploading, setUploading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const fileRef = React.useRef<HTMLInputElement>(null);
+
+  const totalBytes = initialAssets.reduce((sum, a) => sum + a.sizeBytes, 0);
+
+  const handleUpload = async (file: File) => {
+    setError(null);
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const json = (await res.json()) as { ok: boolean; error?: string };
+      if (!json.ok) {
+        setError(json.error || "อัปโหลดไม่สำเร็จ");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError("เชื่อมต่อระบบอัปโหลดไม่ได้");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  const copyUrl = async (asset: MediaAsset) => {
+    await navigator.clipboard.writeText(asset.url);
+    setCopiedId(asset.id);
+    setTimeout(() => setCopiedId(null), 1800);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            คลังไฟล์มีเดีย (Media Library)
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            โหมดปัจจุบัน:{" "}
+            <strong>
+              {googleDriveEnabled
+                ? "Google Drive 4TB (ผ่าน /api/media/[id] CDN Proxy)"
+                : "Local Disk (public/uploads — พร้อมสลับเป็น Google Drive 4TB ทันทีเมื่อใส่ .env)"}
+            </strong>{" "}
+            · ทั้งหมด {initialAssets.length} ไฟล์ ({formatBytes(totalBytes)})
+          </p>
+        </div>
+
+        <div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) handleUpload(f);
+            }}
+          />
+          <Button
+            onClick={() => fileRef.current?.click()}
+            disabled={uploading}
+          >
+            {uploading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <UploadCloud className="h-4 w-4" />
+            )}
+            {uploading ? "กำลังอัปโหลด..." : "อัปโหลดรูปภาพ / PDF (<= 4.5MB)"}
+          </Button>
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+          {error}
+        </div>
+      )}
+
+      {initialAssets.length === 0 ? (
+        <Card className="p-10 text-center text-sm text-slate-500">
+          <HardDrive className="mx-auto mb-2 h-8 w-8 text-slate-400" />
+          ยังไม่มีไฟล์ที่อัปโหลดใหม่ผ่านระบบหลังบ้าน
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {initialAssets.map((asset) => {
+            const isPdf = asset.mimeType === "application/pdf";
+            return (
+              <Card key={asset.id} className="overflow-hidden flex flex-col">
+                <div className="h-40 bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center overflow-hidden">
+                  {isPdf ? (
+                    <div className="flex flex-col items-center gap-1 text-slate-500">
+                      <FileText className="h-10 w-10 text-red-500" />
+                      <span className="text-xs font-semibold">PDF Document</span>
+                    </div>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={asset.url}
+                      alt={asset.originalName}
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                </div>
+
+                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge
+                        variant={
+                          asset.provider === "GOOGLE_DRIVE"
+                            ? "success"
+                            : "default"
+                        }
+                      >
+                        {asset.provider}
+                      </Badge>
+                      <span className="text-[11px] text-slate-400">
+                        {formatBytes(asset.sizeBytes)}
+                      </span>
+                    </div>
+                    <p
+                      className="text-xs font-semibold text-slate-900 dark:text-white truncate"
+                      title={asset.originalName}
+                    >
+                      {asset.originalName}
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      {formatDate(asset.createdAt)}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-2.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => copyUrl(asset)}
+                    >
+                      {copiedId === asset.id ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      {copiedId === asset.id ? "คัดลอกแล้ว" : "คัดลอก URL"}
+                    </Button>
+
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!confirm(`ลบไฟล์ "${asset.originalName}" ถาวร?`))
+                          return;
+                        await deleteMediaAssetAction(asset.id);
+                        router.refresh();
+                      }}
+                      className="p-1.5 text-slate-400 hover:text-red-500 cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

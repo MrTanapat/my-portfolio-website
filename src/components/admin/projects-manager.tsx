@@ -1,0 +1,476 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import type { Project } from "@prisma/client";
+import {
+  Edit3,
+  ExternalLink,
+  Loader2,
+  Plus,
+  Save,
+  Star,
+  Trash2,
+  X,
+} from "lucide-react";
+import {
+  deleteProjectAction,
+  toggleProjectFeaturedAction,
+  upsertProjectAction,
+} from "@/actions/admin";
+import { MediaUploader } from "@/components/admin/media-uploader";
+import { MarkdownSplitEditor } from "@/components/admin/markdown-split-editor";
+import {
+  Badge,
+  Button,
+  Card,
+  Input,
+  Label,
+  Textarea,
+  ToggleSwitch,
+} from "@/components/ui/primitives";
+import { slugify } from "@/lib/utils";
+
+const EMPTY_FORM = {
+  id: "",
+  slug: "",
+  titleTh: "",
+  titleEn: "",
+  summaryTh: "",
+  summaryEn: "",
+  contentMdTh: "",
+  contentMdEn: "",
+  coverImageUrl: "",
+  technologiesText: "",
+  demoUrl: "",
+  githubUrl: "",
+  featured: false,
+  status: "PUBLISHED" as "PUBLISHED" | "DRAFT",
+  sortOrder: 0,
+};
+
+export function ProjectsManager({
+  initialProjects,
+}: {
+  initialProjects: Project[];
+}) {
+  const router = useRouter();
+  const [editing, setEditing] = React.useState(false);
+  const [langTab, setLangTab] = React.useState<"th" | "en">("th");
+  const [form, setForm] = React.useState(EMPTY_FORM);
+  const [saving, setSaving] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const openCreate = () => {
+    setForm({ ...EMPTY_FORM, sortOrder: initialProjects.length + 1 });
+    setLangTab("th");
+    setError(null);
+    setEditing(true);
+  };
+
+  const openEdit = (p: Project) => {
+    setForm({
+      id: p.id,
+      slug: p.slug,
+      titleTh: p.titleTh,
+      titleEn: p.titleEn || "",
+      summaryTh: p.summaryTh,
+      summaryEn: p.summaryEn || "",
+      contentMdTh: p.contentMdTh,
+      contentMdEn: p.contentMdEn || "",
+      coverImageUrl: p.coverImageUrl || "",
+      technologiesText: p.technologies.join(", "),
+      demoUrl: p.demoUrl || "",
+      githubUrl: p.githubUrl || "",
+      featured: p.featured,
+      status: p.status,
+      sortOrder: p.sortOrder,
+    });
+    setLangTab("th");
+    setError(null);
+    setEditing(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+
+    const res = await upsertProjectAction(form.id || null, {
+      slug: form.slug || slugify(form.titleEn || form.titleTh),
+      titleTh: form.titleTh,
+      titleEn: form.titleEn || null,
+      summaryTh: form.summaryTh,
+      summaryEn: form.summaryEn || null,
+      contentMdTh: form.contentMdTh,
+      contentMdEn: form.contentMdEn || null,
+      coverImageUrl: form.coverImageUrl || null,
+      galleryUrls: [],
+      technologies: form.technologiesText
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
+      demoUrl: form.demoUrl || null,
+      githubUrl: form.githubUrl || null,
+      featured: form.featured,
+      status: form.status,
+      sortOrder: form.sortOrder,
+    });
+
+    setSaving(false);
+    if (!res.ok) {
+      setError(res.error || "บันทึกไม่สำเร็จ");
+      return;
+    }
+    setEditing(false);
+    router.refresh();
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            จัดการผลงานโปรเจกต์ (Projects & Case Studies)
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            สร้างหรืออัปเดตผลงานพร้อมเขียนเจาะลึกด้วย Markdown (Smart Fallback 2 ภาษา)
+          </p>
+        </div>
+
+        {!editing && (
+          <Button onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            เพิ่มโปรเจกต์ใหม่
+          </Button>
+        )}
+      </div>
+
+      {editing && (
+        <Card className="p-6 space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              {form.id ? `แก้ไขโปรเจกต์: ${form.titleTh}` : "สร้างโปรเจกต์ใหม่"}
+            </h2>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setEditing(false)}
+            >
+              <X className="h-4 w-4" />
+              ปิดหน้าต่าง
+            </Button>
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Language Switch Tabs */}
+            <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <button
+                type="button"
+                onClick={() => setLangTab("th")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                  langTab === "th"
+                    ? "bg-blue-600 text-white"
+                    : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                }`}
+              >
+                🇹🇭 เนื้อหาภาษาไทย (หลัก *)
+              </button>
+              <button
+                type="button"
+                onClick={() => setLangTab("en")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                  langTab === "en"
+                    ? "bg-blue-600 text-white"
+                    : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                }`}
+              >
+                🇬🇧 English (Optional — ถ้าว่างดึงภาษาไทยอัตโนมัติ)
+              </button>
+            </div>
+
+            {langTab === "th" ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label>ชื่อโปรเจกต์ (TH) *</Label>
+                    <Input
+                      required
+                      value={form.titleTh}
+                      onChange={(e) => {
+                        const titleTh = e.target.value;
+                        setForm((prev) => ({
+                          ...prev,
+                          titleTh,
+                          slug: prev.id ? prev.slug : slugify(prev.titleEn || titleTh),
+                        }));
+                      }}
+                      placeholder="เช่น ระบบจัดการคลังสินค้าอัจฉริยะ"
+                    />
+                  </div>
+                  <div>
+                    <Label>URL Slug (ภาษาอังกฤษตัวเล็กและขีดกลาง) *</Label>
+                    <Input
+                      required
+                      value={form.slug}
+                      onChange={(e) =>
+                        setForm({ ...form, slug: slugify(e.target.value) })
+                      }
+                      placeholder="smart-inventory-system"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label>คำอธิบายสั้นหน้าการ์ด Summary (TH) *</Label>
+                  <Textarea
+                    rows={2}
+                    required
+                    value={form.summaryTh}
+                    onChange={(e) =>
+                      setForm({ ...form, summaryTh: e.target.value })
+                    }
+                  />
+                </div>
+
+                <MarkdownSplitEditor
+                  label="รายละเอียดเชิงลึก Case Study Markdown (TH) *"
+                  value={form.contentMdTh}
+                  onChange={(val) => setForm({ ...form, contentMdTh: val })}
+                />
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <Label>Project Title (EN — Optional)</Label>
+                  <Input
+                    value={form.titleEn}
+                    onChange={(e) =>
+                      setForm({ ...form, titleEn: e.target.value })
+                    }
+                    placeholder="Leave blank to fallback to Thai title"
+                  />
+                </div>
+                <div>
+                  <Label>Short Summary (EN — Optional)</Label>
+                  <Textarea
+                    rows={2}
+                    value={form.summaryEn}
+                    onChange={(e) =>
+                      setForm({ ...form, summaryEn: e.target.value })
+                    }
+                  />
+                </div>
+                <MarkdownSplitEditor
+                  label="Case Study Markdown (EN — Optional)"
+                  value={form.contentMdEn}
+                  onChange={(val) => setForm({ ...form, contentMdEn: val })}
+                />
+              </div>
+            )}
+
+            <MediaUploader
+              label="รูปปกโปรเจกต์ (Cover Image)"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              value={form.coverImageUrl}
+              onChange={(url) => setForm({ ...form, coverImageUrl: url })}
+            />
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label>Technologies (คั่นด้วย ,)</Label>
+                <Input
+                  value={form.technologiesText}
+                  onChange={(e) =>
+                    setForm({ ...form, technologiesText: e.target.value })
+                  }
+                  placeholder="Next.js, TypeScript, Prisma, PostgreSQL"
+                />
+              </div>
+              <div>
+                <Label>Live Demo URL</Label>
+                <Input
+                  value={form.demoUrl}
+                  onChange={(e) => setForm({ ...form, demoUrl: e.target.value })}
+                  placeholder="https://..."
+                />
+              </div>
+              <div>
+                <Label>GitHub Repository URL</Label>
+                <Input
+                  value={form.githubUrl}
+                  onChange={(e) =>
+                    setForm({ ...form, githubUrl: e.target.value })
+                  }
+                  placeholder="https://github.com/MrTanapat/..."
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 items-center">
+              <div>
+                <Label>สถานะการแสดงผล</Label>
+                <select
+                  value={form.status}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      status: e.target.value as "PUBLISHED" | "DRAFT",
+                    })
+                  }
+                  className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                >
+                  <option value="PUBLISHED">เผยแพร่ (PUBLISHED)</option>
+                  <option value="DRAFT">ฉบับร่าง (DRAFT - ซ่อนไว้ก่อน)</option>
+                </select>
+              </div>
+              <div>
+                <Label>ลำดับแสดงผล (เลขน้อยขึ้นก่อน)</Label>
+                <Input
+                  type="number"
+                  value={form.sortOrder}
+                  onChange={(e) =>
+                    setForm({ ...form, sortOrder: Number(e.target.value) })
+                  }
+                />
+              </div>
+              <div className="pt-4">
+                <ToggleSwitch
+                  checked={form.featured}
+                  onChange={(next) => setForm({ ...form, featured: next })}
+                  label="ปักหมุดหน้าแรก (Featured)"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditing(false)}
+              >
+                ยกเลิก
+              </Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+                บันทึกผลงาน
+              </Button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      {/* Projects Table / Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {initialProjects.map((proj) => (
+          <Card key={proj.id} className="p-5 flex flex-col justify-between gap-4">
+            <div className="flex gap-4">
+              {proj.coverImageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={proj.coverImageUrl}
+                  alt={proj.titleTh}
+                  className="h-20 w-28 shrink-0 rounded-xl object-cover border border-slate-200 dark:border-slate-800"
+                />
+              )}
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                    {proj.titleTh}
+                  </h3>
+                  <Badge
+                    variant={proj.status === "PUBLISHED" ? "success" : "warning"}
+                  >
+                    {proj.status}
+                  </Badge>
+                  {proj.titleEn && <Badge variant="outline">TH/EN</Badge>}
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+                  {proj.summaryTh}
+                </p>
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {proj.technologies.slice(0, 5).map((t) => (
+                    <span
+                      key={t}
+                      className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] text-slate-600 dark:text-slate-300"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-3">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await toggleProjectFeaturedAction(proj.id, !proj.featured);
+                    router.refresh();
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                    proj.featured
+                      ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                      : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                  }`}
+                >
+                  <Star
+                    className={`h-3.5 w-3.5 ${proj.featured ? "fill-current" : ""}`}
+                  />
+                  Featured
+                </button>
+                <span className="text-xs text-slate-400">
+                  {proj.viewCount} views
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/projects/${proj.slug}`}
+                  target="_blank"
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  title="เปิดหน้า Case Study"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                </Link>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => openEdit(proj)}
+                >
+                  <Edit3 className="h-3.5 w-3.5" />
+                  แก้ไข
+                </Button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!confirm(`ยืนยันลบโปรเจกต์ "${proj.titleTh}"?`)) return;
+                    await deleteProjectAction(proj.id);
+                    router.refresh();
+                  }}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 cursor-pointer"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
