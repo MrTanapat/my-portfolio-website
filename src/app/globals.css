@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: var(--font-inter), var(--font-ibm-thai), system-ui, -apple-system, sans-serif;
+    --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased selection:bg-blue-600/20 selection:text-blue-700 dark:bg-slate-950 dark:text-slate-100 dark:selection:bg-blue-500/30 dark:selection:text-blue-200;
+  }
+}
+
+/* Markdown & Code Syntax Highlighting (rehype-highlight) */
+.markdown-prose {
+  @apply text-slate-700 dark:text-slate-300 leading-relaxed space-y-4;
+}
+.markdown-prose h1 {
+  @apply text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-8 mb-4 tracking-tight;
+}
+.markdown-prose h2 {
+  @apply text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-7 mb-3 tracking-tight border-b border-slate-200 dark:border-slate-800 pb-2;
+}
+.markdown-prose h3 {
+  @apply text-lg sm:text-xl font-semibold text-slate-900 dark:text-white mt-6 mb-2;
+}
+.markdown-prose p {
+  @apply leading-7;
+}
+.markdown-prose ul {
+  @apply list-disc pl-6 space-y-1.5;
+}
+.markdown-prose ol {
+  @apply list-decimal pl-6 space-y-1.5;
+}
+.markdown-prose li {
+  @apply leading-7;
+}
+.markdown-prose strong {
+  @apply font-semibold text-slate-900 dark:text-white;
+}
+.markdown-prose a {
+  @apply text-blue-600 dark:text-blue-400 underline underline-offset-4 hover:text-blue-500;
+}
+.markdown-prose blockquote {
+  @apply border-l-4 border-blue-500 bg-blue-50/60 dark:bg-blue-950/30 pl-4 py-2 italic rounded-r-lg text-slate-700 dark:text-slate-300;
+}
+.markdown-prose code:not(pre code) {
+  @apply font-mono text-[0.875em] px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-blue-700 dark:text-blue-300;
+}
+.markdown-prose pre {
+  @apply font-mono text-sm bg-slate-900 text-slate-100 rounded-xl p-4 overflow-x-auto border border-slate-800 shadow-sm my-4;
+}
+.markdown-prose img {
+  @apply rounded-xl border border-slate-200 dark:border-slate-800 my-4 max-h-[520px] w-auto object-contain;
+}
+.markdown-prose table {
+  @apply w-full text-sm border-collapse border border-slate-200 dark:border-slate-800 my-4;
+}
+.markdown-prose th,
+.markdown-prose td {
+  @apply border border-slate-200 dark:border-slate-800 px-3 py-2 text-left;
+}
+.markdown-prose th {
+  @apply bg-slate-100 dark:bg-slate-900 font-semibold text-slate-900 dark:text-white;
+}
+
+/* Highlight.js token colors inside dark pre blocks */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-name {
+  color: #c084fc;
+}
+.hljs-string,
+.hljs-attr,
+.hljs-template-tag {
+  color: #86efac;
+}
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable {
+  color: #fbbf24;
+}
+.hljs-title,
+.hljs-section,
+.hljs-function {
+  color: #60a5fa;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #64748b;
+  font-style: italic;
+}
+.hljs-type,
+.hljs-class .hljs-title {
+  color: #38bdf8;
+}
