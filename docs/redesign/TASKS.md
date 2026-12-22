@@ -1,0 +1,103 @@
+# Redesign v3 — Task Tracker
+
+> **Direction:** A — "Hiring Lens" · **Theme default:** Light · **Scope:** Public + Admin
+> **Spec / เหตุผลของการตัดสินใจ:** [DESIGN.md](./DESIGN.md)
+> **Branch:** `feature/redesign-v3`
+
+## วิธีใช้ไฟล์นี้
+- สถานะ: `[ ]` ยังไม่เริ่ม · `[~]` กำลังทำ · `[x]` เสร็จ · `[-]` ตัดออก/เลื่อน
+- ทำทีละ Task ID เมื่อเสร็จให้ติ๊ก `[x]` และเพิ่มบรรทัดใน **Progress Log** ท้ายไฟล์
+- ถ้าตัดสินใจอะไรใหม่ ให้ไปบันทึกที่ `DESIGN.md › Decision Log`
+- **เริ่ม session AI ใหม่** ด้วย prompt นี้:
+  > "อ่าน `docs/redesign/DESIGN.md` และ `docs/redesign/TASKS.md` แล้วทำ Task `<ID>` ต่อ สรุปแผนให้ดูก่อนลงมือ"
+
+Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈ 2 วัน
+
+---
+
+## 📊 Progress Overview
+
+| Phase | งาน | Tasks | เสร็จ |
+|---|---|---|---|
+| 1 | Direction Lock | 4 | 1/4 |
+| 2 | Token Foundation | 6 | 0/6 |
+| 3 | Data for Hiring Lens | 3 | 0/3 |
+| 4 | Public Redesign | 8 | 0/8 |
+| 5 | Admin Redesign | 5 | 0/5 |
+| 6 | Quality & Release | 5 | 0/5 |
+
+---
+
+## Phase 1 — Direction Lock
+
+- [x] **1.1** เลือก Design Direction → **A Hiring Lens** `S`
+- [ ] **1.2** ตอบ Open Decisions (D-1, D-2 ใน DESIGN.md) `S`
+- [ ] **1.3** Wireframe: Home, Project detail, Admin shell `M`
+  - DoD: มี ASCII/รูป wireframe ใน `DESIGN.md` แบบ desktop + mobile
+- [ ] **1.4** Baseline screenshots + Lighthouse ของเวอร์ชันปัจจุบัน `S`
+  - DoD: เก็บไว้นอก repo, จดคะแนน Lighthouse ไว้ใน Progress Log
+
+## Phase 2 — Token Foundation
+
+- [ ] **2.1** สร้าง branch `feature/redesign-v3` `S`
+- [ ] **2.2** Design tokens 3 ชั้น + light/dark + density `L`
+  - Files: `src/styles/tokens.primitive.css`, `tokens.semantic.css`, `tokens.component.css`, `src/app/globals.css`
+  - DoD: class `bg-surface text-fg border-border` ใช้ได้, สลับ dark แล้วสีเปลี่ยน, `prefers-reduced-motion` ปิด animation
+- [ ] **2.3** ฟอนต์ใหม่ (`Bai Jamjuree` + `Anuphan`) + default theme = light `S`
+  - Files: `src/app/layout.tsx`, `theme-provider.tsx`, `prisma/schema.prisma`, `prisma/seed.ts`
+  - DoD: เปิดเว็บครั้งแรก (ไม่มี cookie) ได้ light mode, ภาษาไทยแสดงด้วยฟอนต์ใหม่
+- [ ] **2.4** Rewrite `components/ui/primitives.tsx` ให้ใช้ semantic token (คง API เดิม) + เพิ่ม `SectionHeader`, `Tag`, `Field` `M`
+  - DoD: หน้า Admin ทุกหน้ายังเปิดได้และไม่มี layout พัง
+- [ ] **2.5** สคริปต์ `npm run check:tokens` (หา `slate-*`, `blue-*`, hex ดิบใน `src/`) `S`
+  - DoD: รันแล้วได้รายงานจำนวนจุดที่ยังไม่ migrate (ช่วงนี้ยังไม่ต้อง fail)
+- [ ] **2.6** หน้า `/admin/design` (Living style guide) `M`
+  - DoD: แสดงสี, type scale, radius, ปุ่ม, ฟอร์ม, badge ครบทั้ง light/dark
+
+## Phase 3 — Data for Hiring Lens
+
+- [ ] **3.1** Prisma migration: `roles String[]` ใน Project/Skill/Experience, model `RoleLens`, `SkillCategory.color` → token name `M`
+  - DoD: `prisma migrate dev` ผ่าน, ข้อมูลเดิมไม่หาย (สีเดิมถูกแปลงเป็น token ใกล้เคียง)
+- [ ] **3.2** Admin UI: เลือก role ใน Project/Skill/Experience manager + หน้า Role Lens editor `M`
+- [ ] **3.3** Zod validation + seed ตัวอย่าง 4 roles (TH/EN) `S`
+
+## Phase 4 — Public Redesign
+
+- [ ] **4.1** แยก `(public)/page.tsx` → `components/public/sections/*` (refactor อย่างเดียว หน้าตาเหมือนเดิม) `M`
+  - DoD: เปรียบเทียบ screenshot แล้วไม่ต่างจาก baseline
+- [ ] **4.2** Navbar + Footer + mobile menu (focus trap, กด Esc ปิดได้) `M`
+- [ ] **4.3** ⭐ Hero + Hiring Lens `L`
+  - Role chips, state ใน URL `?role=`, `aria-live` ประกาศเมื่อเนื้อหาเปลี่ยน, Fit summary + CTA Resume/ติดต่อ
+  - DoD: ใช้ keyboard ได้ทั้งหมด, ไม่เลือก role ก็ใช้งานได้, ลิงก์ `?role=frontend` เปิดแล้วได้ state เดิม
+- [ ] **4.4** Skills — ไฮไลต์ตาม role `M`
+- [ ] **4.5** Experience timeline `M`
+- [ ] **4.6** Projects showcase + `/projects` + `/projects/[slug]` (เรียงตาม match) `L`
+- [ ] **4.7** Certificates + Blog list/detail + `.markdown-prose` `M`
+- [ ] **4.8** Contact (loading/success/error) + 404 + Maintenance `M`
+
+## Phase 5 — Admin Redesign
+
+- [ ] **5.1** Admin shell: sidebar, topbar, breadcrumb, density compact `M`
+- [ ] **5.2** Login page `S`
+- [ ] **5.3** Dashboard (`admin/(dashboard)/page.tsx`) `M`
+- [ ] **5.4** Migrate managers เป็นชุด `L×2`
+  - [ ] 5.4a Profile / Skills
+  - [ ] 5.4b Projects / Experience
+  - [ ] 5.4c Blog / Certificates
+  - [ ] 5.4d Media / Inbox / Logs / Config
+- [ ] **5.5** Form patterns เหมือนกันทุกหน้า (label, error, save state "Saved") `M`
+
+## Phase 6 — Quality & Release
+
+- [ ] **6.1** Responsive 375 / 768 / 1280 `M`
+- [ ] **6.2** A11y: contrast AA, keyboard, focus ring, reduced motion, screen reader `M`
+- [ ] **6.3** Test matrix: TH/EN × light/dark × section toggles × ข้อมูลว่าง × role `M`
+- [ ] **6.4** `typecheck` + `lint` + `check:tokens` (เปิดโหมด fail) + `build` ผ่าน, Lighthouse ≥ 90 `S`
+- [ ] **6.5** Vercel Preview → PR (before/after) → Production `S`
+
+---
+
+## 📝 Progress Log
+
+| วันที่ | Task | สิ่งที่ทำ / หมายเหตุ |
+|---|---|---|
+| 2026-12-22 | 1.1 | เลือก Direction A "Hiring Lens", scope Public + Admin, default Light |
