@@ -1,0 +1,59 @@
+/*
+ * Tier 1 — Primitive tokens (raw palette)
+ * ---------------------------------------------------------------------------
+ * Raw values only. Components must NEVER reference these directly; map them
+ * to a semantic token in tokens.semantic.css first. These are plain CSS
+ * variables (not @theme), so Tailwind does not generate utilities for them.
+ */
+
+:root {
+  /* Ink — cool neutral used for text, borders and dark surfaces */
+  --palette-ink-50: #f3f5f9;
+  --palette-ink-100: #e6eaf1;
+  --palette-ink-200: #d3d9e4;
+  --palette-ink-300: #b4bece;
+  --palette-ink-400: #8995a9;
+  --palette-ink-500: #5e6a7d;
+  --palette-ink-600: #465165;
+  --palette-ink-700: #323c4f;
+  --palette-ink-800: #2c3548;
+  --palette-ink-900: #1d2433;
+  --palette-ink-950: #141927;
+  --palette-white: #ffffff;
+
+  /* Lens — brand primary */
+  --palette-lens-50: #eeedfd;
+  --palette-lens-100: #dcd9fb;
+  --palette-lens-200: #c3bdf8;
+  --palette-lens-300: #a9a2f5;
+  --palette-lens-400: #8b82ff;
+  --palette-lens-500: #6a5ff0;
+  --palette-lens-600: #4b3fd9;
+  --palette-lens-700: #3a2fb8;
+  --palette-lens-800: #2c2490;
+  --palette-lens-900: #1e1966;
+
+  /* Match — "fits this role" highlight. Background use only, never as text. */
+  --palette-lime-100: #f2fcd2;
+  --palette-lime-200: #e9f9b0;
+  --palette-lime-300: #d7f36b;
+  --palette-lime-700: #4e6b00;
+
+  /* Status */
+  --palette-green-50: #e8f6ef;
+  --palette-green-600: #1f8a5b;
+  --palette-green-300: #7fd1a9;
+  --palette-amber-50: #fbf3e4;
+  --palette-amber-600: #a8650f;
+  --palette-amber-300: #f0c27a;
+  --palette-red-50: #fcebeb;
+  --palette-red-600: #c93535;
+  --palette-red-300: #f19a9a;
+
+  /* Category accents (Skill categories pick one of these by name) */
+  --palette-teal-500: #0e8a8a;
+  --palette-sky-500: #2f86d6;
+  --palette-rose-500: #d6456b;
+  --palette-amber-500: #d08a1e;
+  --palette-green-500: #2e9d68;
+}

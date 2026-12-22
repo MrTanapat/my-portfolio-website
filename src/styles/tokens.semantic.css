@@ -1,0 +1,198 @@
+/*
+ * Tier 2 — Semantic tokens
+ * ---------------------------------------------------------------------------
+ * Meaning-based tokens. This is the ONLY layer components should use.
+ *
+ *   1. Values are plain CSS variables on :root (light) and .dark (dark).
+ *   2. `@theme inline` exposes them as Tailwind utilities, e.g.
+ *      bg-canvas, bg-surface, text-fg, text-fg-muted, border-border,
+ *      bg-primary, text-primary-fg, bg-match, rounded-panel, shadow-raised,
+ *      py-section, max-w-content, font-display, text-h1 ...
+ *
+ * `inline` is required: it makes utilities read var(--x) at runtime, so
+ * toggling .dark swaps colors without regenerating CSS.
+ */
+
+/* ---------------------------------------------------------------- Light -- */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --canvas: var(--palette-ink-50);
+  --surface: var(--palette-white);
+  --surface-muted: var(--palette-ink-100);
+  --surface-inverse: var(--palette-ink-900);
+
+  /* Text */
+  --fg: var(--palette-ink-900);
+  --fg-muted: var(--palette-ink-500);
+  --fg-subtle: var(--palette-ink-400);
+  --fg-inverse: var(--palette-white);
+
+  /* Lines */
+  --border: var(--palette-ink-200);
+  --border-strong: var(--palette-ink-300);
+
+  /* Brand */
+  --primary: var(--palette-lens-600);
+  --primary-hover: var(--palette-lens-700);
+  --primary-fg: var(--palette-white);
+  --primary-soft: var(--palette-lens-50);
+  --primary-soft-fg: var(--palette-lens-700);
+
+  /* Hiring Lens highlight */
+  --match: var(--palette-lime-300);
+  --match-soft: var(--palette-lime-100);
+  --match-fg: var(--palette-ink-900);
+
+  /* Status */
+  --success: var(--palette-green-600);
+  --success-soft: var(--palette-green-50);
+  --warning: var(--palette-amber-600);
+  --warning-soft: var(--palette-amber-50);
+  --danger: var(--palette-red-600);
+  --danger-soft: var(--palette-red-50);
+
+  /* Focus ring */
+  --focus: var(--palette-lens-500);
+
+  /* Elevation */
+  --elevation-raised: 0 1px 2px rgb(29 36 51 / 0.06), 0 2px 8px rgb(29 36 51 / 0.05);
+  --elevation-overlay: 0 12px 32px rgb(29 36 51 / 0.14), 0 2px 6px rgb(29 36 51 / 0.08);
+}
+
+/* ----------------------------------------------------------------- Dark -- */
+.dark {
+  color-scheme: dark;
+
+  --canvas: var(--palette-ink-950);
+  --surface: var(--palette-ink-900);
+  --surface-muted: var(--palette-ink-800);
+  --surface-inverse: var(--palette-ink-50);
+
+  --fg: var(--palette-ink-50);
+  --fg-muted: var(--palette-ink-300);
+  --fg-subtle: var(--palette-ink-400);
+  --fg-inverse: var(--palette-ink-950);
+
+  --border: var(--palette-ink-800);
+  --border-strong: var(--palette-ink-700);
+
+  --primary: var(--palette-lens-400);
+  --primary-hover: var(--palette-lens-300);
+  --primary-fg: var(--palette-ink-950);
+  --primary-soft: rgb(139 130 255 / 0.14);
+  --primary-soft-fg: var(--palette-lens-200);
+
+  --match: var(--palette-lime-300);
+  --match-soft: rgb(215 243 107 / 0.14);
+  --match-fg: var(--palette-ink-950);
+
+  --success: var(--palette-green-300);
+  --success-soft: rgb(127 209 169 / 0.12);
+  --warning: var(--palette-amber-300);
+  --warning-soft: rgb(240 194 122 / 0.12);
+  --danger: var(--palette-red-300);
+  --danger-soft: rgb(241 154 154 / 0.12);
+
+  --focus: var(--palette-lens-300);
+
+  --elevation-raised: 0 1px 2px rgb(0 0 0 / 0.4);
+  --elevation-overlay: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+/* ------------------------------------------------- Tailwind utilities -- */
+@theme inline {
+  /* Colors */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-inverse: var(--fg-inverse);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-fg: var(--primary-soft-fg);
+  --color-match: var(--match);
+  --color-match-soft: var(--match-soft);
+  --color-match-fg: var(--match-fg);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-focus: var(--focus);
+
+  /* Skill category accents (referenced by name from the CMS) */
+  --color-category-lens: var(--palette-lens-500);
+  --color-category-ink: var(--palette-ink-500);
+  --color-category-lime: var(--palette-lime-700);
+  --color-category-teal: var(--palette-teal-500);
+  --color-category-sky: var(--palette-sky-500);
+  --color-category-rose: var(--palette-rose-500);
+  --color-category-amber: var(--palette-amber-500);
+  --color-category-green: var(--palette-green-500);
+
+  /* Typography — families (font vars come from next/font in app/layout.tsx) */
+  --font-sans: var(--font-anuphan), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-bai-jamjuree), var(--font-anuphan), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Typography — modular scale (ratio 1.25). Thai needs taller line-height. */
+  --text-caption: 0.8rem;
+  --text-caption--line-height: 1.5;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.6;
+  --text-body: 1rem;
+  --text-body--line-height: 1.75;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.6;
+  --text-h3: 1.5625rem;
+  --text-h3--line-height: 1.35;
+  --text-h2: 1.953rem;
+  --text-h2--line-height: 1.25;
+  --text-h1: clamp(2.2rem, 1.6rem + 2.4vw, 3.052rem);
+  --text-h1--line-height: 1.15;
+  --text-display: clamp(2.6rem, 1.6rem + 4vw, 3.815rem);
+  --text-display--line-height: 1.1;
+
+  /* Radius — by hierarchy, not one value for everything */
+  --radius-control: 0.5rem;
+  --radius-panel: 0.875rem;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-raised: var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
+
+  /* Layout */
+  --spacing-section: clamp(4rem, 3rem + 4vw, 7rem);
+  --spacing-gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
+  --container-content: 68ch;
+  --container-page: 72rem;
+
+  /* Motion */
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ---------------------------------------------------------------- Motion -- */
+:root {
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 360ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
