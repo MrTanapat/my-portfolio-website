@@ -7,7 +7,10 @@
 - **Primary job ของหน้าแรก:** ให้ Recruiter ตอบได้ภายใน 30 วินาทีว่า "คนนี้ fit กับตำแหน่งที่หาไหม" แล้วกด **ดาวน์โหลด Resume** หรือ **ติดต่อ**
 - **Scope:** Public site + Admin CMS
 - **Theme:** Light เป็นค่าเริ่มต้น (มี Dark ให้เลือก)
-- **ข้อกำหนดเพิ่ม:** ใช้ง่ายสำหรับทุกคน (keyboard, screen reader, mobile, คนที่ไม่ใช่สายเทค) และวาง Design Token ให้ดูแลได้ระยะยาว
+- **ข้อกำหนดเพิ่ม:**
+  - ใช้ง่ายสำหรับทุกคน (keyboard, screen reader, mobile, คนที่ไม่ใช่สายเทค)
+  - **Responsive-first (ลำดับต้น):** ออกแบบจากจอเล็ก `375px` → `768px` → `1280px+` เสมอ ห้ามมี horizontal overflow, touch target ≥ 44px, และตาราง/ฟอร์มใน Admin ต้องใช้งานบนมือถือได้จริง
+  - วาง Design Token ให้ดูแลได้ระยะยาว
 
 ## 2. Direction A — "Hiring Lens"
 Hero ถาม **"คุณกำลังหาตำแหน่งอะไร?"** → `Frontend` · `Backend` · `Mobile` · `Full-stack`
@@ -27,7 +30,7 @@ Hero ถาม **"คุณกำลังหาตำแหน่งอะไ�
 | Lens | `#4B3FD9` | Primary / ปุ่ม / ลิงก์ |
 | Match | `#D7F36B` | พื้นหลังไฮไลต์ "ตรงตำแหน่ง" (ห้ามใช้เป็นสีตัวอักษร) |
 
-> ค่า Dark mode จะกำหนดใน Task 2.2
+> ค่า Dark mode กำหนดแล้วใน `src/styles/tokens.semantic.css` (`.dark`) โดยใช้ `--palette-ink-950` / `900` และ `--palette-lens-400` / `300`
 
 ### Typography
 - Display: **Bai Jamjuree** 600–700
@@ -83,8 +86,7 @@ scripts/check-tokens.ts   ← กัน class สีดิบ
 - โค้ด Admin ~4,000 บรรทัด → migrate เป็นชุด
 
 ## 6. Open Decisions
-- **D-1:** เพิ่ม Migration (`roles[]`, `RoleLens`) หรือเริ่มจาก mapping อัตโนมัติจาก `technologies` ก่อน? *(แนะนำ: Migration)*
-- **D-2:** Role ใน Lens ใช้ `Frontend / Backend / Mobile / Full-stack` พอไหม?
+- *(ไม่มีคำถามค้างแล้ว — พร้อมเข้าสู่ Wireframe & Implementation)*
 
 ## 7. Decision Log
 | วันที่ | การตัดสินใจ | เหตุผล |
@@ -92,3 +94,6 @@ scripts/check-tokens.ts   ← กัน class สีดิบ
 | 2026-12-22 | ใช้ Direction A "Hiring Lens" | ช่วย Recruiter ตัดสินใจเร็ว, ใช้ง่ายบน mobile, เตรียมเนื้อหาเพิ่มน้อย |
 | 2026-12-22 | Scope = Public + Admin, Default Light | ตามคำตอบเจ้านาย |
 | 2026-12-22 | Token 3 ชั้น (Primitive/Semantic/Component) | เปลี่ยนธีมได้จากที่เดียว ใช้ร่วมกันทั้ง Public และ Admin |
+| 2026-12-22 | D-1: เพิ่ม Prisma Migration (`roles[]`, `RoleLens`) | ให้ Admin แก้ไข role/headline/summary ได้ตรงและแม่นยำกว่า auto-mapping |
+| 2026-12-22 | D-2: Role ใน Lens ใช้ 4 ตัว (`Frontend / Backend / Mobile / Full-stack`) | ครอบคลุมสายงานหลักของเจ้านายและเลือกง่ายสำหรับ Recruiter |
+| 2026-12-22 | Responsive-first เป็นลำดับต้นทุก Task | ตรวจ 375px / 768px / 1280px ตั้งแต่วางโครงแต่ละหน้า ไม่รอถึง Phase QA |

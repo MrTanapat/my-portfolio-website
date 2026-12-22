@@ -19,8 +19,8 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 
 | Phase | งาน | Tasks | เสร็จ |
 |---|---|---|---|
-| 1 | Direction Lock | 4 | 1/4 |
-| 2 | Token Foundation | 6 | 0/6 |
+| 1 | Direction Lock | 4 | 2/4 |
+| 2 | Token Foundation | 6 | 3/6 |
 | 3 | Data for Hiring Lens | 3 | 0/3 |
 | 4 | Public Redesign | 8 | 0/8 |
 | 5 | Admin Redesign | 5 | 0/5 |
@@ -31,7 +31,7 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 ## Phase 1 — Direction Lock
 
 - [x] **1.1** เลือก Design Direction → **A Hiring Lens** `S`
-- [ ] **1.2** ตอบ Open Decisions (D-1, D-2 ใน DESIGN.md) `S`
+- [x] **1.2** ตอบ Open Decisions (D-1, D-2 ใน DESIGN.md) `S`
 - [ ] **1.3** Wireframe: Home, Project detail, Admin shell `M`
   - DoD: มี ASCII/รูป wireframe ใน `DESIGN.md` แบบ desktop + mobile
 - [ ] **1.4** Baseline screenshots + Lighthouse ของเวอร์ชันปัจจุบัน `S`
@@ -39,13 +39,13 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 
 ## Phase 2 — Token Foundation
 
-- [ ] **2.1** สร้าง branch `feature/redesign-v3` `S`
-- [ ] **2.2** Design tokens 3 ชั้น + light/dark + density `L`
+- [x] **2.1** สร้าง branch `feature/redesign-v3` `S`
+- [x] **2.2** Design tokens 3 ชั้น + light/dark + density `L`
   - Files: `src/styles/tokens.primitive.css`, `tokens.semantic.css`, `tokens.component.css`, `src/app/globals.css`
   - DoD: class `bg-surface text-fg border-border` ใช้ได้, สลับ dark แล้วสีเปลี่ยน, `prefers-reduced-motion` ปิด animation
-- [ ] **2.3** ฟอนต์ใหม่ (`Bai Jamjuree` + `Anuphan`) + default theme = light `S`
-  - Files: `src/app/layout.tsx`, `theme-provider.tsx`, `prisma/schema.prisma`, `prisma/seed.ts`
-  - DoD: เปิดเว็บครั้งแรก (ไม่มี cookie) ได้ light mode, ภาษาไทยแสดงด้วยฟอนต์ใหม่
+- [x] **2.3** ฟอนต์ใหม่ (`Bai Jamjuree` + `Anuphan`) + default theme = light `S`
+  - Files: `src/app/layout.tsx`, `theme-provider.tsx`, `prisma/schema.prisma`, `prisma/seed.ts`, `src/lib/validations.ts`, `prisma/migrations/20261222150000_default_theme_light/migration.sql`
+  - DoD: เปิดเว็บครั้งแรก (ไม่มี cookie) ได้ light mode, ภาษาไทยแสดงด้วยฟอนต์ใหม่ (หมายเหตุ: DB migration รอรันเมื่อเปิด Docker DB)
 - [ ] **2.4** Rewrite `components/ui/primitives.tsx` ให้ใช้ semantic token (คง API เดิม) + เพิ่ม `SectionHeader`, `Tag`, `Field` `M`
   - DoD: หน้า Admin ทุกหน้ายังเปิดได้และไม่มี layout พัง
 - [ ] **2.5** สคริปต์ `npm run check:tokens` (หา `slate-*`, `blue-*`, hex ดิบใน `src/`) `S`
@@ -61,6 +61,7 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 - [ ] **3.3** Zod validation + seed ตัวอย่าง 4 roles (TH/EN) `S`
 
 ## Phase 4 — Public Redesign
+> **Global DoD ของ Phase 4:** ทุก component ต้อง Responsive-first (`375px` → `768px` → `1280px+`), ไม่มี horizontal scroll, touch target ≥ 44px
 
 - [ ] **4.1** แยก `(public)/page.tsx` → `components/public/sections/*` (refactor อย่างเดียว หน้าตาเหมือนเดิม) `M`
   - DoD: เปรียบเทียบ screenshot แล้วไม่ต่างจาก baseline
@@ -75,6 +76,7 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 - [ ] **4.8** Contact (loading/success/error) + 404 + Maintenance `M`
 
 ## Phase 5 — Admin Redesign
+> **Global DoD ของ Phase 5:** Sidebar, ตาราง, และฟอร์มทั้งหมดต้องใช้งานบนมือถือ (`375px`) และแท็บเล็ต (`768px`) ได้จริง ไม่ล้นจอ
 
 - [ ] **5.1** Admin shell: sidebar, topbar, breadcrumb, density compact `M`
 - [ ] **5.2** Login page `S`
@@ -101,3 +103,7 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 | วันที่ | Task | สิ่งที่ทำ / หมายเหตุ |
 |---|---|---|
 | 2026-12-22 | 1.1 | เลือก Direction A "Hiring Lens", scope Public + Admin, default Light |
+| 2026-12-22 | 1.2 | ปิด D-1 (Migration `roles[]`, `RoleLens`) และ D-2 (4 roles: Frontend/Backend/Mobile/Full-stack) + เพิ่มกติกา Responsive-first เป็นลำดับต้น |
+| 2026-12-22 | 2.1 | สร้าง branch `feature/redesign-v3` และ commit `docs/redesign/` (`89018c7`) |
+| 2026-12-22 | 2.2 | สร้าง token 3 ชั้น (`src/styles/tokens.*.css`) + `@theme inline` + dark mode + reduced-motion + `[data-density="compact"]`; ตรวจ CSS utilities ผ่าน 17/17 |
+| 2026-12-22 | 2.3 | เปลี่ยนฟอนต์เป็น `Bai_Jamjuree` + `Anuphan`, ตั้ง default theme เป็น `light` ใน layout/provider/schema/seed/validations + เพิ่ม migration `20261222150000_default_theme_light` (รอรันเมื่อเปิด Docker DB); `typecheck` และ `next build` ผ่าน |
