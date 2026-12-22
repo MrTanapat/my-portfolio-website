@@ -41,7 +41,7 @@ async function main() {
       maintenanceMessageEn: "Scheduled maintenance in progress. Please check back soon.",
       allowPasswordLogin: true,
       defaultLocale: "th",
-      defaultTheme: "dark",
+      defaultTheme: "light",
       sectionVisibility: {
         skills: true,
         experience: true,
