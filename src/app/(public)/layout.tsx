@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Wrench } from "lucide-react";
 import { getPublicSiteContext } from "@/lib/public-data";
 import { getAdminSession } from "@/lib/auth";
@@ -85,7 +84,6 @@ export default async function PublicSiteLayout({
       />
 
       <Analytics />
-      <SpeedInsights />
     </div>
   );
 }
