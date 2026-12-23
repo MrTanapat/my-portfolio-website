@@ -23,7 +23,7 @@ export default async function AdminLoginPage({
   const githubEnabled = isGitHubOAuthConfigured();
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950 px-4 py-12">
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12 text-fg">
       <LoginForm
         allowPasswordLogin={allowPasswordLogin}
         githubEnabled={githubEnabled}

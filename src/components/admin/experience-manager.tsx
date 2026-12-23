@@ -135,10 +135,10 @@ export function ExperienceManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-fg">
             ประสบการณ์ทำงาน, ฝึกงาน และการศึกษา
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-fg-muted">
             แสดงเป็น Timeline บนหน้าเว็บ (รองรับ WORK, INTERNSHIP, EDUCATION)
           </p>
         </div>
@@ -152,8 +152,8 @@ export function ExperienceManager({
 
       {editing && (
         <Card className="p-6 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <h2 className="text-lg font-bold text-fg">
               {form.id ? "แก้ไขรายการ" : "เพิ่มประสบการณ์ / การศึกษา"}
             </h2>
             <Button
@@ -168,7 +168,7 @@ export function ExperienceManager({
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+            <div className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
               {error}
             </div>
           )}
@@ -188,7 +188,7 @@ export function ExperienceManager({
                         | "EDUCATION",
                     })
                   }
-                  className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                  className="flex h-10 w-full rounded-control border border-border-strong bg-surface px-3 text-small text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   <option value="WORK">ทำงานประจำ / ฟรีแลนซ์ (WORK)</option>
                   <option value="INTERNSHIP">ฝึกงาน / สหกิจ (INTERNSHIP)</option>
@@ -230,14 +230,14 @@ export function ExperienceManager({
               />
             </div>
 
-            <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+            <div className="flex items-center gap-2 border-b border-border pb-2">
               <button
                 type="button"
                 onClick={() => setLangTab("th")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                   langTab === "th"
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                    ? "bg-primary text-primary-fg"
+                    : "bg-surface-muted text-fg-muted  "
                 }`}
               >
                 🇹🇭 ภาษาไทย (หลัก *)
@@ -247,8 +247,8 @@ export function ExperienceManager({
                 onClick={() => setLangTab("en")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                   langTab === "en"
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                    ? "bg-primary text-primary-fg"
+                    : "bg-surface-muted text-fg-muted  "
                 }`}
               >
                 🇬🇧 English (Optional)
@@ -365,7 +365,7 @@ export function ExperienceManager({
               onChange={(roles) => setForm({ ...form, roles })}
             />
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-3 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
@@ -405,12 +405,12 @@ export function ExperienceManager({
                 >
                   {item.type}
                 </Badge>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-fg">
                   {item.roleTh} — {item.orgNameTh}
                 </h3>
                 {!item.visible && <Badge variant="danger">ซ่อนอยู่</Badge>}
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-fg-muted">
                 {formatMonthYear(item.startDate, "th")} –{" "}
                 {item.isCurrent
                   ? "ปัจจุบัน"
@@ -444,7 +444,7 @@ export function ExperienceManager({
                   await deleteExperienceAction(item.id);
                   router.refresh();
                 }}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 cursor-pointer"
+                className="rounded-lg p-1.5 text-fg-muted hover:bg-danger-soft hover:text-danger cursor-pointer"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

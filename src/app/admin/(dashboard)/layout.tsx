@@ -22,14 +22,17 @@ export default async function AdminDashboardLayout({
   const storageMode = isGoogleDriveConfigured() ? "GOOGLE_DRIVE" : "LOCAL";
 
   return (
-    <div className="min-h-screen bg-slate-100/80 dark:bg-slate-950">
+    <div
+      data-density="compact"
+      className="min-h-screen bg-canvas text-fg"
+    >
       <AdminSidebar
         adminName={session.name}
         adminEmail={session.email}
         unreadCount={unreadCount}
         storageMode={storageMode}
       />
-      <main className="lg:pl-68">
+      <main className="lg:pl-(--sidebar-width)">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </div>

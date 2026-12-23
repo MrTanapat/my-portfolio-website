@@ -102,7 +102,7 @@ export function MarkdownSplitEditor({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Label className="mb-0">{label}</Label>
 
-        <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 p-0.5 text-xs">
+        <div className="inline-flex rounded-lg border border-border bg-surface-muted p-0.5 text-xs">
           {(["split", "write", "preview"] as const).map((m) => (
             <button
               key={m}
@@ -111,8 +111,8 @@ export function MarkdownSplitEditor({
               className={cn(
                 "rounded-md px-2.5 py-1 font-medium transition cursor-pointer",
                 mode === m
-                  ? "bg-white text-blue-600 shadow-xs dark:bg-slate-800 dark:text-blue-400"
-                  : "text-slate-600 dark:text-slate-400"
+                  ? "bg-surface text-primary shadow-xs  "
+                  : "text-fg-muted"
               )}
             >
               {m === "split" ? "Split View" : m === "write" ? "Write" : "Preview"}
@@ -121,14 +121,14 @@ export function MarkdownSplitEditor({
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-300 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900/90">
+      <div className="rounded-xl border border-border-strong overflow-hidden bg-surface/90">
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-2 py-1.5">
+        <div className="flex flex-wrap items-center gap-1 border-b border-border bg-surface-muted px-2 py-1.5">
           <button
             type="button"
             title="Heading 2"
             onClick={() => insertSnippet("\n## ", "\n")}
-            className="rounded p-1.5 text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+            className="rounded-control p-1.5 text-fg-muted hover:bg-surface hover:text-fg cursor-pointer"
           >
             <Heading2 className="h-4 w-4" />
           </button>
@@ -136,7 +136,7 @@ export function MarkdownSplitEditor({
             type="button"
             title="Bold"
             onClick={() => insertSnippet("**", "**")}
-            className="rounded p-1.5 text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+            className="rounded-control p-1.5 text-fg-muted hover:bg-surface hover:text-fg cursor-pointer"
           >
             <Bold className="h-4 w-4" />
           </button>
@@ -144,7 +144,7 @@ export function MarkdownSplitEditor({
             type="button"
             title="Bullet List"
             onClick={() => insertSnippet("\n- ", "")}
-            className="rounded p-1.5 text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+            className="rounded-control p-1.5 text-fg-muted hover:bg-surface hover:text-fg cursor-pointer"
           >
             <List className="h-4 w-4" />
           </button>
@@ -152,7 +152,7 @@ export function MarkdownSplitEditor({
             type="button"
             title="Inline Code"
             onClick={() => insertSnippet("`", "`")}
-            className="rounded p-1.5 text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+            className="rounded-control p-1.5 text-fg-muted hover:bg-surface hover:text-fg cursor-pointer"
           >
             <Code className="h-4 w-4" />
           </button>
@@ -160,7 +160,7 @@ export function MarkdownSplitEditor({
             type="button"
             title="Code Block (TypeScript)"
             onClick={() => insertSnippet("\n```ts\n", "\n```\n")}
-            className="rounded p-1.5 text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+            className="rounded-control p-1.5 text-fg-muted hover:bg-surface hover:text-fg cursor-pointer"
           >
             <FileCode2 className="h-4 w-4" />
           </button>
@@ -168,7 +168,7 @@ export function MarkdownSplitEditor({
             type="button"
             title="Link"
             onClick={() => insertSnippet("[", "](https://)")}
-            className="rounded p-1.5 text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+            className="rounded-control p-1.5 text-fg-muted hover:bg-surface hover:text-fg cursor-pointer"
           >
             <LinkIcon className="h-4 w-4" />
           </button>
@@ -187,7 +187,7 @@ export function MarkdownSplitEditor({
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 cursor-pointer"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-control bg-primary-soft px-2.5 py-1 text-caption font-medium text-primary-soft-fg transition-opacity duration-(--duration-fast) hover:opacity-80 cursor-pointer"
           >
             {uploading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -201,7 +201,7 @@ export function MarkdownSplitEditor({
         <div
           className={cn(
             "grid",
-            mode === "split" ? "grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800" : "grid-cols-1"
+            mode === "split" ? "grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border" : "grid-cols-1"
           )}
         >
           {(mode === "write" || mode === "split") && (
@@ -217,11 +217,11 @@ export function MarkdownSplitEditor({
           )}
 
           {(mode === "preview" || mode === "split") && (
-            <div className="p-4 bg-slate-50/50 dark:bg-slate-950/40 overflow-y-auto max-h-[520px] min-h-[260px]">
+            <div className="p-4 bg-surface-muted/50 overflow-y-auto max-h-[520px] min-h-[260px]">
               {value.trim() ? (
                 <MarkdownRenderer content={value} />
               ) : (
-                <p className="text-sm text-slate-400 italic">
+                <p className="text-sm text-fg-muted italic">
                   ตัวอย่างการแสดงผล Markdown จะปรากฏที่นี่...
                 </p>
               )}
@@ -230,7 +230,7 @@ export function MarkdownSplitEditor({
         </div>
       </div>
 
-      {uploadError && <p className="text-xs text-red-500">{uploadError}</p>}
+      {uploadError && <p className="text-xs text-danger">{uploadError}</p>}
     </div>
   );
 }

@@ -70,10 +70,10 @@ export function MediaLibraryManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-fg">
             คลังไฟล์มีเดีย (Media Library)
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-fg-muted">
             โหมดปัจจุบัน:{" "}
             <strong>
               {googleDriveEnabled
@@ -125,14 +125,14 @@ export function MediaLibraryManager({
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+        <div className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
 
       {initialAssets.length === 0 ? (
-        <Card className="p-10 text-center text-sm text-slate-500">
-          <HardDrive className="mx-auto mb-2 h-8 w-8 text-slate-400" />
+        <Card className="p-10 text-center text-sm text-fg-muted">
+          <HardDrive className="mx-auto mb-2 h-8 w-8 text-fg-muted" />
           ยังไม่มีไฟล์ที่อัปโหลดใหม่ผ่านระบบหลังบ้าน
         </Card>
       ) : (
@@ -141,10 +141,10 @@ export function MediaLibraryManager({
             const isPdf = asset.mimeType === "application/pdf";
             return (
               <Card key={asset.id} className="overflow-hidden flex flex-col">
-                <div className="h-40 bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center overflow-hidden">
+                <div className="h-40 bg-surface-muted flex items-center justify-center overflow-hidden">
                   {isPdf ? (
-                    <div className="flex flex-col items-center gap-1 text-slate-500">
-                      <FileText className="h-10 w-10 text-red-500" />
+                    <div className="flex flex-col items-center gap-1 text-fg-muted">
+                      <FileText className="h-10 w-10 text-danger" />
                       <span className="text-xs font-semibold">PDF Document</span>
                     </div>
                   ) : (
@@ -169,22 +169,22 @@ export function MediaLibraryManager({
                       >
                         {asset.provider}
                       </Badge>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-fg-muted">
                         {formatBytes(asset.sizeBytes)}
                       </span>
                     </div>
                     <p
-                      className="text-xs font-semibold text-slate-900 dark:text-white truncate"
+                      className="text-xs font-semibold text-fg truncate"
                       title={asset.originalName}
                     >
                       {asset.originalName}
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-fg-muted">
                       {formatDate(asset.createdAt)}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-2.5">
+                  <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
                     <Button
                       type="button"
                       size="sm"
@@ -192,7 +192,7 @@ export function MediaLibraryManager({
                       onClick={() => copyUrl(asset)}
                     >
                       {copiedId === asset.id ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        <Check className="h-3.5 w-3.5 text-success" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
@@ -207,7 +207,7 @@ export function MediaLibraryManager({
                         await deleteMediaAssetAction(asset.id);
                         router.refresh();
                       }}
-                      className="p-1.5 text-slate-400 hover:text-red-500 cursor-pointer"
+                      className="p-1.5 text-fg-muted hover:text-danger cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

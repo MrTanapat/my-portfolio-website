@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Github, Lock, ShieldCheck, ArrowLeft, Loader2 } from "lucide-react";
-import { Button, Card, Input, Label } from "@/components/ui/primitives";
+import { Button, Card, Field, Input } from "@/components/ui/primitives";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 const OAUTH_ERROR_MAP: Record<string, string> = {
@@ -61,40 +61,42 @@ export function LoginForm({
 
   return (
     <div className="w-full max-w-md space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+          className="inline-flex min-h-11 items-center gap-1.5 text-small text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           กลับหน้าเว็บหลัก
         </Link>
         <ThemeToggle />
       </div>
 
-      <Card className="p-6 sm:p-8 space-y-6">
+      <Card className="space-y-6 p-(--panel-padding) sm:p-8">
         <div className="space-y-2 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
-            <Lock className="h-6 w-6" />
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-panel bg-primary-soft text-primary">
+            <Lock className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="font-display text-lead font-bold text-fg">
             Portfolio CMS — Single Admin
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-caption text-fg-muted">
             พื้นที่จัดการข้อมูลส่วนตัวสำหรับเจ้าของเว็บไซต์เท่านั้น
           </p>
         </div>
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+          <div
+            role="alert"
+            className="rounded-control border border-danger/25 bg-danger-soft px-4 py-3 text-caption text-danger"
+          >
             {error}
           </div>
         )}
 
         {allowPasswordLogin && (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="email">Admin Email</Label>
+            <Field label="Admin Email" htmlFor="email" required>
               <Input
                 id="email"
                 type="email"
@@ -104,10 +106,9 @@ export function LoginForm({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-            </div>
+            </Field>
 
-            <div>
-              <Label htmlFor="password">Password</Label>
+            <Field label="Password" htmlFor="password" required>
               <Input
                 id="password"
                 type="password"
@@ -117,10 +118,10 @@ export function LoginForm({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-            </div>
+            </Field>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               {loading ? "กำลังตรวจสอบสิทธิ์..." : "เข้าสู่ระบบหลังบ้าน"}
             </Button>
           </form>
@@ -130,23 +131,23 @@ export function LoginForm({
           <div className="space-y-3">
             {allowPasswordLogin && (
               <div className="relative flex items-center py-1">
-                <div className="grow border-t border-slate-200 dark:border-slate-800" />
-                <span className="mx-3 shrink text-xs text-slate-400">หรือ</span>
-                <div className="grow border-t border-slate-200 dark:border-slate-800" />
+                <div className="grow border-t border-border" />
+                <span className="mx-3 shrink text-caption text-fg-muted">หรือ</span>
+                <div className="grow border-t border-border" />
               </div>
             )}
             <a
               href="/api/auth/github"
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-slate-900 px-4 text-sm font-medium text-white transition hover:bg-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
+              className="flex h-(--button-height-md) w-full items-center justify-center gap-2 rounded-control border border-border-strong bg-surface-inverse px-4 text-small font-medium text-fg-inverse transition-opacity duration-(--duration-fast) hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
-              <Github className="h-4 w-4" />
+              <Github className="h-4 w-4" aria-hidden="true" />
               Sign in with GitHub (Allowlist Only)
             </a>
           </div>
         )}
 
-        <div className="flex items-center justify-center gap-1.5 pt-2 text-[11px] text-slate-500 dark:text-slate-400">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+        <div className="flex items-center justify-center gap-1.5 pt-2 text-center text-caption text-fg-muted">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
           <span>Protected by Argon2id, JWE (A256GCM) & Brute-Force Lockout</span>
         </div>
       </Card>

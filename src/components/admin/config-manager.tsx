@@ -149,10 +149,10 @@ export function ConfigManager({
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-fg">
             ตั้งค่าเว็บไซต์ & Feature Toggles (Site Config)
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-fg-muted">
             ควบคุมการเปิด-ปิดแต่ละ Section, SEO, ระบบแจ้งเตือน และความปลอดภัยโดยไม่ต้องแก้โค้ด
           </p>
         </div>
@@ -168,13 +168,13 @@ export function ConfigManager({
       </div>
 
       {feedback && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+        <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success-soft px-4 py-3 text-sm text-success">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           {feedback}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+        <div className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
@@ -182,7 +182,7 @@ export function ConfigManager({
       <form onSubmit={handleSaveConfig} className="space-y-6">
         {/* 1. Section Feature Toggles */}
         <Card className="p-6 space-y-5">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-3">
+          <h2 className="text-lg font-semibold text-fg border-b border-border pb-3">
             1. เปิด / ปิดการแสดงผลแต่ละ Section หน้าบ้าน (Feature Flags)
           </h2>
 
@@ -217,7 +217,7 @@ export function ConfigManager({
 
         {/* 2. General, Maintenance & Log Retention */}
         <Card className="p-6 space-y-5">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-3">
+          <h2 className="text-lg font-semibold text-fg border-b border-border pb-3">
             2. โหมดเว็บไซต์, ภาษา/ธีมเริ่มต้น และนโยบายเก็บ Logs
           </h2>
 
@@ -232,7 +232,7 @@ export function ConfigManager({
                     defaultLocale: e.target.value as "th" | "en",
                   })
                 }
-                className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                className="flex h-10 w-full rounded-control border border-border-strong bg-surface px-3 text-small text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <option value="th">ภาษาไทย (TH)</option>
                 <option value="en">English (EN)</option>
@@ -249,7 +249,7 @@ export function ConfigManager({
                     defaultTheme: e.target.value as "light" | "dark" | "system",
                   })
                 }
-                className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                className="flex h-10 w-full rounded-control border border-border-strong bg-surface px-3 text-small text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <option value="dark">Dark Mode</option>
                 <option value="light">Light Mode</option>
@@ -327,10 +327,10 @@ export function ConfigManager({
 
         {/* 3. Notifications (Discord Webhook & Resend Email) */}
         <Card className="p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div className="flex items-center gap-2">
-              <BellRing className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+              <BellRing className="h-5 w-5 text-primary" />
+              <h2 className="text-lg font-semibold text-fg">
                 3. ระบบแจ้งเตือนเมื่อมีข้อความติดต่อใหม่
               </h2>
             </div>
@@ -387,7 +387,7 @@ export function ConfigManager({
 
         {/* 4. SEO & OpenGraph */}
         <Card className="p-6 space-y-5">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-3">
+          <h2 className="text-lg font-semibold text-fg border-b border-border pb-3">
             4. ตั้งค่า SEO & OpenGraph เวลาแชร์ลิงก์สมัครงาน
           </h2>
 
@@ -499,9 +499,9 @@ export function ConfigManager({
 
       {/* 5. Change Admin Password */}
       <Card className="p-6 space-y-5">
-        <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-          <KeyRound className="h-5 w-5 text-amber-500" />
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+        <div className="flex items-center gap-2 border-b border-border pb-3">
+          <KeyRound className="h-5 w-5 text-warning" />
+          <h2 className="text-lg font-semibold text-fg">
             5. เปลี่ยนรหัสผ่านผู้ดูแลระบบ (Argon2id Hashing)
           </h2>
         </div>

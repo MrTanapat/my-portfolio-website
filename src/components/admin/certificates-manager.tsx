@@ -99,10 +99,10 @@ export function CertificatesManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-fg">
             จัดการใบรับรอง, รางวัล และกิจกรรม (Certificates)
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-fg-muted">
             อัปโหลดรูปใบเซอร์เข้า Google Drive 4TB พร้อมแนบลิงก์ตรวจสอบ Credential
           </p>
         </div>
@@ -116,8 +116,8 @@ export function CertificatesManager({
 
       {editing && (
         <Card className="p-6 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <h2 className="text-lg font-bold text-fg">
               {form.id ? "แก้ไขใบรับรอง" : "เพิ่มใบรับรองใหม่"}
             </h2>
             <Button
@@ -132,7 +132,7 @@ export function CertificatesManager({
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+            <div className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
               {error}
             </div>
           )}
@@ -259,8 +259,8 @@ export function CertificatesManager({
       )}
 
       {initialItems.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-slate-500">
-          <Award className="mx-auto mb-2 h-8 w-8 text-slate-400" />
+        <Card className="p-8 text-center text-sm text-fg-muted">
+          <Award className="mx-auto mb-2 h-8 w-8 text-fg-muted" />
           ยังไม่มีข้อมูลใบรับรอง กดปุ่ม &ldquo;เพิ่มใบรับรองใหม่&rdquo; เพื่อเริ่มต้นได้เลยครับ
         </Card>
       ) : (
@@ -269,12 +269,12 @@ export function CertificatesManager({
             <Card key={cert.id} className="p-5 flex items-center justify-between gap-4">
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                  <h3 className="text-sm font-bold text-fg truncate">
                     {cert.titleTh}
                   </h3>
                   {!cert.visible && <Badge variant="warning">ซ่อน</Badge>}
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-fg-muted">
                   {cert.issuer} · {formatMonthYear(cert.issueDate, "th")}
                 </p>
               </div>
@@ -285,7 +285,7 @@ export function CertificatesManager({
                     href={cert.credentialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 text-slate-500 hover:text-blue-600"
+                    className="p-1.5 text-fg-muted hover:text-primary"
                   >
                     <ExternalLink className="h-4 w-4" />
                   </a>
@@ -306,7 +306,7 @@ export function CertificatesManager({
                     await deleteCertificateAction(cert.id);
                     router.refresh();
                   }}
-                  className="p-1.5 text-slate-400 hover:text-red-500 cursor-pointer"
+                  className="p-1.5 text-fg-muted hover:text-danger cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

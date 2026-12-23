@@ -12,7 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Badge, Card } from "@/components/ui/primitives";
+import { Badge, Card, SectionHeader } from "@/components/ui/primitives";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +62,6 @@ export default async function AdminOverviewPage() {
     prisma.siteConfig.findUnique({ where: { id: "default" } }),
   ]);
 
-  // Build 7-day daily chart buckets
   const dailyBuckets = Array.from({ length: 7 }, (_, idx) => {
     const d = new Date(sevenDaysAgo.getTime() + idx * 24 * 60 * 60 * 1000);
     const key = d.toISOString().slice(0, 10);
@@ -93,91 +92,84 @@ export default async function AdminOverviewPage() {
       label: "ยอดเข้าชม (30 วัน)",
       value: pageViews30d,
       icon: Eye,
-      color: "text-blue-600 dark:text-blue-400",
+      color: "text-primary",
     },
     {
       label: "ดาวน์โหลด Resume (30 วัน)",
       value: resumeDownloads30d,
       icon: Download,
-      color: "text-emerald-600 dark:text-emerald-400",
+      color: "text-success",
     },
     {
       label: "ผลงานที่เผยแพร่",
       value: publishedProjectsCount,
       icon: FolderKanban,
-      color: "text-indigo-600 dark:text-indigo-400",
+      color: "text-primary",
     },
     {
       label: "บทความที่เผยแพร่",
       value: publishedBlogsCount,
       icon: FileText,
-      color: "text-amber-600 dark:text-amber-400",
+      color: "text-warning",
     },
     {
       label: "ข้อความใหม่ยังไม่อ่าน",
       value: unreadMessagesCount,
       icon: Inbox,
-      color:
-        unreadMessagesCount > 0
-          ? "text-red-600 dark:text-red-400"
-          : "text-slate-600 dark:text-slate-400",
+      color: unreadMessagesCount > 0 ? "text-danger" : "text-fg-muted",
     },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header & Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            ภาพรวมระบบ & สถิติผู้เข้าชม
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            ยินดีต้อนรับครับเจ้านาย — จัดการข้อมูลหน้าเว็บและตรวจสอบ Logs ทั้งหมดได้จากที่นี่
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {siteConfig?.maintenanceMode && (
-            <Badge variant="warning">โหมดปิดปรับปรุง (Maintenance ON)</Badge>
-          )}
-          <Link
-            href="/admin/projects"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-500"
-          >
-            <Plus className="h-4 w-4" />
-            จัดการผลงาน
-          </Link>
-          <Link
-            href="/admin/blog"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            <Plus className="h-4 w-4" />
-            เขียนบทความ
-          </Link>
-          <Link
-            href="/admin/config"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            <Settings className="h-4 w-4" />
-            Config
-          </Link>
-        </div>
-      </div>
+    <div className="min-w-0 space-y-6">
+      <SectionHeader
+        as="h1"
+        eyebrow="Overview"
+        title="ภาพรวมระบบ & สถิติผู้เข้าชม"
+        description="จัดการข้อมูลหน้าเว็บและตรวจสอบ Logs ทั้งหมดได้จากที่นี่"
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            {siteConfig?.maintenanceMode && (
+              <Badge variant="warning">Maintenance ON</Badge>
+            )}
+            <Link
+              href="/admin/projects"
+              className="inline-flex h-(--button-height-md) items-center gap-1.5 rounded-control bg-primary px-3.5 text-caption font-medium text-primary-fg shadow-raised transition-colors duration-(--duration-fast) hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              จัดการผลงาน
+            </Link>
+            <Link
+              href="/admin/blog"
+              className="inline-flex h-(--button-height-md) items-center gap-1.5 rounded-control border border-border-strong bg-surface px-3.5 text-caption font-medium text-fg transition-colors duration-(--duration-fast) hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              เขียนบทความ
+            </Link>
+            <Link
+              href="/admin/config"
+              className="inline-flex h-(--button-height-md) items-center gap-1.5 rounded-control border border-border-strong bg-surface px-3 text-caption font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            >
+              <Settings className="h-4 w-4" aria-hidden="true" />
+              Config
+            </Link>
+          </div>
+        }
+      />
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         {kpis.map((item) => {
           const Icon = item.icon;
           return (
-            <Card key={item.label} className="p-4 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <Card key={item.label} className="min-w-0 space-y-2 p-(--panel-padding)">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-caption font-medium text-fg-muted">
                   {item.label}
                 </span>
-                <Icon className={`h-4 w-4 ${item.color}`} />
+                <Icon className={`h-4 w-4 shrink-0 ${item.color}`} aria-hidden="true" />
               </div>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">
+              <p className="font-display text-h3 font-bold text-fg">
                 {item.value.toLocaleString()}
               </p>
             </Card>
@@ -185,59 +177,66 @@ export default async function AdminOverviewPage() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* 7-Day Visitor Analytics Chart */}
-        <Card className="p-5 lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
+        <Card className="min-w-0 space-y-4 p-(--panel-padding) lg:col-span-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-display text-body font-semibold text-fg">
                 สถิติการเข้าชมย้อนหลัง 7 วัน (คัดกรอง Bot ออกแล้ว)
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                สีน้ำเงิน = เปิดหน้าเว็บ (Pageviews) · สีเขียว = คลิกโปรเจกต์/บทความ/ดาวน์โหลด
+              <p className="text-caption text-fg-muted">
+                สีหลัก = Pageviews · สีเขียว = คลิกโปรเจกต์/บทความ/ดาวน์โหลด
               </p>
             </div>
             <Link
               href="/admin/logs"
-              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+              className="text-caption font-medium text-primary hover:underline"
             >
               ดู Log ละเอียด →
             </Link>
           </div>
 
-          <div className="grid grid-cols-7 gap-3 pt-4 h-48 items-end">
+          <div className="grid h-48 grid-cols-7 items-end gap-2 pt-4 sm:gap-3">
             {dailyBuckets.map((b) => {
               const total = b.views + b.interactions;
-              const viewHeightPct = Math.round((b.views / maxDailyTotal) * 100);
-              const interHeightPct = Math.round(
-                (b.interactions / maxDailyTotal) * 100
-              );
+              const totalHeightPct =
+                total > 0 ? Math.max(8, Math.round((total / maxDailyTotal) * 100)) : 0;
+              const viewShare = total > 0 ? (b.views / total) * 100 : 0;
+              const interShare = total > 0 ? (b.interactions / total) * 100 : 0;
 
               return (
                 <div
                   key={b.key}
-                  className="flex flex-col items-center justify-end h-full gap-2"
+                  className="flex h-full min-w-0 flex-col items-center justify-end gap-2"
                 >
-                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                  <span className="text-caption font-semibold text-fg-muted">
                     {total}
                   </span>
-                  <div className="w-full max-w-[38px] flex-1 flex flex-col justify-end rounded-t-lg bg-slate-100 dark:bg-slate-800/70 overflow-hidden p-0.5">
-                    {b.interactions > 0 && (
+                  <div className="flex w-full max-w-10 flex-1 flex-col justify-end overflow-hidden rounded-t-control bg-surface-muted p-0.5">
+                    {total > 0 && (
                       <div
-                        style={{ height: `${Math.max(8, interHeightPct)}%` }}
-                        className="w-full bg-emerald-500 rounded-t-sm transition-all"
-                        title={`Interactions: ${b.interactions}`}
-                      />
-                    )}
-                    {b.views > 0 && (
-                      <div
-                        style={{ height: `${Math.max(8, viewHeightPct)}%` }}
-                        className="w-full bg-blue-600 rounded-t-sm transition-all"
-                        title={`Pageviews: ${b.views}`}
-                      />
+                        style={{ height: `${totalHeightPct}%` }}
+                        className="flex w-full flex-col justify-end overflow-hidden rounded-t-xs"
+                      >
+                        {b.interactions > 0 && (
+                          <div
+                            style={{ height: `${interShare}%` }}
+                            className="w-full bg-success"
+                            title={`Interactions: ${b.interactions}`}
+                          />
+                        )}
+                        {b.views > 0 && (
+                          <div
+                            style={{ height: `${viewShare}%` }}
+                            className="w-full bg-primary"
+                            title={`Pageviews: ${b.views}`}
+                          />
+                        )}
+                      </div>
                     )}
                   </div>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="truncate text-caption text-fg-muted">
                     {b.label}
                   </span>
                 </div>
@@ -247,30 +246,30 @@ export default async function AdminOverviewPage() {
         </Card>
 
         {/* Top Viewed Projects */}
-        <Card className="p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+        <Card className="min-w-0 space-y-4 p-(--panel-padding)">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-body font-semibold text-fg">
               ผลงานยอดนิยม
             </h2>
             <Link
               href="/admin/projects"
-              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+              className="text-caption font-medium text-primary hover:underline"
             >
               จัดการ →
             </Link>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {topProjects.map((proj) => (
               <div
                 key={proj.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 dark:border-slate-800/80 px-3 py-2.5"
+                className="flex items-center justify-between gap-2 rounded-control border border-border bg-canvas px-3 py-2"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                  <p className="truncate text-small font-medium text-fg">
                     {proj.titleTh}
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  <p className="truncate text-caption text-fg-muted">
                     /projects/{proj.slug}
                   </p>
                 </div>
@@ -282,33 +281,33 @@ export default async function AdminOverviewPage() {
       </div>
 
       {/* Recent Audit Logs */}
-      <Card className="p-5 space-y-4">
-        <div className="flex items-center justify-between">
+      <Card className="min-w-0 space-y-4 p-(--panel-padding)">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-emerald-500" />
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
+            <h2 className="font-display text-body font-semibold text-fg">
               กิจกรรมและความปลอดภัยล่าสุด (Audit Logs)
             </h2>
           </div>
           <Link
             href="/admin/logs"
-            className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+            className="inline-flex items-center gap-1 text-caption font-medium text-primary hover:underline"
           >
-            <Activity className="h-3.5 w-3.5" />
+            <Activity className="h-3.5 w-3.5" aria-hidden="true" />
             เปิดศูนย์รวม Logs
           </Link>
         </div>
 
         {recentAuditLogs.length === 0 ? (
-          <p className="text-sm text-slate-500">ยังไม่มีประวัติกิจกรรม</p>
+          <p className="text-small text-fg-muted">ยังไม่มีประวัติกิจกรรม</p>
         ) : (
-          <div className="divide-y divide-slate-200/70 dark:divide-slate-800">
+          <div className="divide-y divide-border">
             {recentAuditLogs.map((log) => (
               <div
                 key={log.id}
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 py-2.5 text-xs"
+                className="flex flex-col gap-1 py-2.5 text-caption sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <Badge
                     variant={
                       log.action.includes("FAIL") ||
@@ -322,11 +321,9 @@ export default async function AdminOverviewPage() {
                   >
                     {log.action}
                   </Badge>
-                  <span className="text-slate-800 dark:text-slate-200 font-medium">
-                    {log.summary}
-                  </span>
+                  <span className="min-w-0 break-words font-medium text-fg">{log.summary}</span>
                 </div>
-                <div className="text-slate-500 dark:text-slate-400 flex items-center gap-3">
+                <div className="flex shrink-0 flex-wrap items-center gap-3 text-fg-muted">
                   {log.ipAddress && <span>IP: {log.ipAddress}</span>}
                   <span>
                     {formatDate(log.createdAt, "th", {

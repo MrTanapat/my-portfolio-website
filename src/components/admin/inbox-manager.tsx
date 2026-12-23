@@ -34,15 +34,15 @@ export function InboxManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-fg">
             กล่องข้อความติดต่อ (Contact Inbox)
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-fg-muted">
             ข้อความที่ส่งมาจากฟอร์มหน้าเว็บ (ผ่านตัวกรอง Honeypot & Rate Limit แล้ว)
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 text-xs">
+        <div className="inline-flex flex-wrap rounded-control border border-border bg-surface p-1 text-caption">
           {(["ALL", "UNREAD", "READ", "ARCHIVED"] as const).map((tab) => (
             <button
               key={tab}
@@ -50,8 +50,8 @@ export function InboxManager({
               onClick={() => setFilter(tab)}
               className={`rounded-lg px-3 py-1.5 font-medium cursor-pointer ${
                 filter === tab
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-600 dark:text-slate-400"
+                  ? "bg-primary text-primary-fg"
+                  : "text-fg-muted"
               }`}
             >
               {tab === "ALL"
@@ -63,8 +63,8 @@ export function InboxManager({
       </div>
 
       {filtered.length === 0 ? (
-        <Card className="p-10 text-center text-sm text-slate-500">
-          <Inbox className="mx-auto mb-2 h-8 w-8 text-slate-400" />
+        <Card className="p-10 text-center text-sm text-fg-muted">
+          <Inbox className="mx-auto mb-2 h-8 w-8 text-fg-muted" />
           ไม่มีข้อความในหมวดหมู่นี้
         </Card>
       ) : (
@@ -85,15 +85,15 @@ export function InboxManager({
                     >
                       {msg.status}
                     </Badge>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-base font-bold text-fg">
                       {msg.subject || "(ไม่มีหัวข้อ)"}
                     </h3>
                     {msg.notifySent && (
                       <Badge variant="default">แจ้งเตือน Webhook/Email แล้ว</Badge>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    จาก: <strong className="text-slate-800 dark:text-slate-200">{msg.name}</strong> ({msg.email}) ·{" "}
+                  <p className="text-xs text-fg-muted">
+                    จาก: <strong className="text-fg">{msg.name}</strong> ({msg.email}) ·{" "}
                     {formatDate(msg.createdAt, "th", {
                       year: "numeric",
                       month: "short",
@@ -109,7 +109,7 @@ export function InboxManager({
                     href={`mailto:${msg.email}?subject=Re: ${encodeURIComponent(
                       msg.subject || "ข้อความจาก Portfolio"
                     )}`}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-strong px-3 text-xs font-medium text-fg hover:bg-surface-muted"
                   >
                     <Mail className="h-3.5 w-3.5" />
                     ตอบกลับทางอีเมล
@@ -155,14 +155,14 @@ export function InboxManager({
                       await deleteContactMessageAction(msg.id);
                       router.refresh();
                     }}
-                    className="p-1.5 text-slate-400 hover:text-red-500 cursor-pointer"
+                    className="p-1.5 text-fg-muted hover:text-danger cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              <div className="rounded-xl bg-slate-50 dark:bg-slate-950/60 p-4 text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap">
+              <div className="rounded-control bg-surface-muted p-4 text-small text-fg whitespace-pre-wrap">
                 {msg.message}
               </div>
             </Card>
