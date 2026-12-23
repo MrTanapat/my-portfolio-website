@@ -15,6 +15,7 @@ import {
   experienceSchema,
   profileSchema,
   projectSchema,
+  roleLensSchema,
   siteConfigSchema,
   skillCategorySchema,
   skillSchema,
@@ -666,4 +667,75 @@ export async function pruneLogsAction(days?: number) {
 
   revalidatePath("/admin/logs");
   return { ok: true, result };
+}
+
+// ============================================================================
+// 8. HIRING LENS ROLES
+// ============================================================================
+export async function upsertRoleLensAction(
+  id: string | null,
+  rawInput: unknown
+) {
+  const { session, ipAddress, userAgent } = await requireAdmin();
+  const parsed = roleLensSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message || "ข้อมูลไม่ถูกต้อง" };
+  }
+
+  try {
+    const record = id
+      ? await prisma.roleLens.update({ where: { id }, data: parsed.data })
+      : await prisma.roleLens.create({ data: parsed.data });
+
+    await logAudit({
+      adminId: session.sub,
+      action: id ? "UPDATE" : "CREATE",
+      entityType: "RoleLens",
+      entityId: record.id,
+      summary: `${id ? "แก้ไข" : "สร้าง"} Hiring Lens role "${record.role}"`,
+      ipAddress,
+      userAgent,
+    });
+
+    revalidateAllPublicAndAdmin();
+    return { ok: true, id: record.id };
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError) {
+      if (err.code === "P2002") {
+        return { ok: false, error: "Role key นี้มีอยู่แล้ว กรุณาใช้ชื่ออื่น" };
+      }
+      if (err.code === "P2025") {
+        return { ok: false, error: "ไม่พบ Role Lens นี้ (อาจถูกลบไปแล้ว)" };
+      }
+    }
+    return { ok: false, error: "บันทึก Role Lens ไม่สำเร็จ" };
+  }
+}
+
+export async function deleteRoleLensAction(id: string) {
+  const { session, ipAddress, userAgent } = await requireAdmin();
+  try {
+    const deleted = await prisma.roleLens.delete({ where: { id } });
+
+    await logAudit({
+      adminId: session.sub,
+      action: "DELETE",
+      entityType: "RoleLens",
+      entityId: id,
+      summary: `ลบ Hiring Lens role "${deleted.role}"`,
+      ipAddress,
+      userAgent,
+    });
+
+    revalidateAllPublicAndAdmin();
+    return { ok: true };
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return { ok: false, error: "ไม่พบ Role Lens นี้ (อาจถูกลบไปแล้ว)" };
+    }
+    return { ok: false, error: "ลบ Role Lens ไม่สำเร็จ" };
+  }
 }

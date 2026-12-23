@@ -221,6 +221,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                 </div>
                 <MarkdownSplitEditor
                   label="เนื้อหาบทความ Markdown (TH) *"
+                  folder="blog"
                   rows={14}
                   value={form.contentMdTh}
                   onChange={(val) => setForm({ ...form, contentMdTh: val })}
@@ -249,6 +250,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                 </div>
                 <MarkdownSplitEditor
                   label="Article Content Markdown (EN — Optional)"
+                  folder="blog"
                   rows={14}
                   value={form.contentMdEn}
                   onChange={(val) => setForm({ ...form, contentMdEn: val })}
@@ -258,6 +260,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
 
             <MediaUploader
               label="รูปปกบทความ (Cover Image — Optional)"
+              folder="blog"
               accept="image/jpeg,image/png,image/webp"
               value={form.coverImageUrl}
               onChange={(url) => setForm({ ...form, coverImageUrl: url })}

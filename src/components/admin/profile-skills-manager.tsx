@@ -12,12 +12,24 @@ import {
   upsertSkillCategoryAction,
 } from "@/actions/admin";
 import { MediaUploader } from "@/components/admin/media-uploader";
+import { RoleMultiSelect } from "@/components/admin/role-multi-select";
+import {
+  CATEGORY_COLOR_LABELS,
+  getCategoryColorClass,
+  HIRING_ROLE_LABELS,
+  isHiringRole,
+  normalizeCategoryColor,
+  SKILL_CATEGORY_COLORS,
+  type HiringRole,
+  type SkillCategoryColor,
+} from "@/lib/hiring-lens";
 import {
   Badge,
   Button,
   Card,
   Input,
   Label,
+  Tag,
   Textarea,
   ToggleSwitch,
 } from "@/components/ui/primitives";
@@ -70,16 +82,18 @@ export function ProfileSkillsManager({
     nameTh: "",
     nameEn: "",
     icon: "Code",
-    color: "#3b82f6",
+    color: "lens" as SkillCategoryColor,
     sortOrder: 0,
   });
 
-  // New Skill Form
+  // Skill Form (create & edit)
   const [skillForm, setSkillForm] = React.useState({
+    id: "" as string,
     categoryId: initialCategories[0]?.id || "",
     name: "",
     level: 85,
     badge: "Core",
+    roles: [] as HiringRole[],
     sortOrder: 0,
   });
 
@@ -149,28 +163,33 @@ export function ProfileSkillsManager({
       nameTh: "",
       nameEn: "",
       icon: "Code",
-      color: "#3b82f6",
+      color: "lens",
       sortOrder: 0,
     });
     router.refresh();
   };
 
-  const handleAddSkill = async (e: React.FormEvent) => {
+  const handleSaveSkill = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!skillForm.categoryId) {
       setError("กรุณาเลือกหมวดหมู่ทักษะก่อน");
       return;
     }
-    const res = await upsertSkillAction(null, {
-      ...skillForm,
+    const res = await upsertSkillAction(skillForm.id || null, {
+      categoryId: skillForm.categoryId,
+      name: skillForm.name,
+      level: skillForm.level,
+      badge: skillForm.badge,
+      roles: skillForm.roles,
+      sortOrder: skillForm.sortOrder,
       visible: true,
     });
     if (!res.ok) {
-      setError(res.error || "เพิ่มทักษะไม่สำเร็จ");
+      setError(res.error || "บันทึกทักษะไม่สำเร็จ");
       return;
     }
-    setSkillForm((prev) => ({ ...prev, name: "" }));
+    setSkillForm((prev) => ({ ...prev, id: "", name: "", roles: [] }));
     router.refresh();
   };
 
@@ -309,12 +328,14 @@ export function ProfileSkillsManager({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <MediaUploader
               label="รูปโปรไฟล์ (Avatar Image)"
+              folder="profile"
               accept="image/jpeg,image/png,image/webp"
               value={form.avatarUrl}
               onChange={(url) => setForm({ ...form, avatarUrl: url })}
             />
             <MediaUploader
               label="ไฟล์เรซูเม่ (Resume PDF หรือลิงก์)"
+              folder="resume"
               accept="application/pdf"
               value={form.resumeUrl}
               onChange={(url) => setForm({ ...form, resumeUrl: url })}
@@ -460,15 +481,30 @@ export function ProfileSkillsManager({
                 />
               </div>
               <div>
-                <Label>สีประจำหมวด (Hex)</Label>
-                <Input
-                  type="color"
-                  value={catForm.color}
-                  onChange={(e) =>
-                    setCatForm({ ...catForm, color: e.target.value })
-                  }
-                  className="h-10 p-1"
-                />
+                <Label htmlFor="skill-cat-color">สีประจำหมวด (Design Token)</Label>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`h-4 w-4 shrink-0 rounded-pill ${getCategoryColorClass(catForm.color)}`}
+                    aria-hidden="true"
+                  />
+                  <select
+                    id="skill-cat-color"
+                    value={catForm.color}
+                    onChange={(e) =>
+                      setCatForm({
+                        ...catForm,
+                        color: normalizeCategoryColor(e.target.value),
+                      })
+                    }
+                    className="flex h-(--field-height) w-full rounded-control border border-border-strong bg-surface px-3 text-small text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  >
+                    {SKILL_CATEGORY_COLORS.map((colorKey) => (
+                      <option key={colorKey} value={colorKey}>
+                        {CATEGORY_COLOR_LABELS[colorKey]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <div>
                 <Label>ลำดับแสดงผล</Label>
@@ -500,7 +536,7 @@ export function ProfileSkillsManager({
                       nameTh: "",
                       nameEn: "",
                       icon: "Code",
-                      color: "#3b82f6",
+                      color: "lens",
                       sortOrder: 0,
                     })
                   }
@@ -511,16 +547,16 @@ export function ProfileSkillsManager({
             </div>
           </form>
 
-          {/* Add Skill */}
+          {/* Create / Edit Skill */}
           <form
-            onSubmit={handleAddSkill}
+            onSubmit={handleSaveSkill}
             className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3"
           >
             <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-              + เพิ่มทักษะในหมวดหมู่
+              {skillForm.id ? `แก้ไขทักษะ: ${skillForm.name}` : "+ เพิ่มทักษะในหมวดหมู่"}
             </p>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="sm:col-span-2">
                 <Label>เลือกหมวดหมู่ *</Label>
                 <select
                   value={skillForm.categoryId}
@@ -558,11 +594,41 @@ export function ProfileSkillsManager({
                   placeholder="Core / Advanced"
                 />
               </div>
+              <div className="sm:col-span-2">
+                <RoleMultiSelect
+                  value={skillForm.roles}
+                  onChange={(roles) => setSkillForm({ ...skillForm, roles })}
+                  label="ตำแหน่งที่ใช้ทักษะนี้ (Hiring Lens)"
+                  hint="เลือกได้หลายตำแหน่ง"
+                />
+              </div>
             </div>
-            <Button type="submit" size="sm">
-              <Plus className="h-4 w-4" />
-              เพิ่มทักษะ
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" size="sm">
+                <Plus className="h-4 w-4" />
+                {skillForm.id ? "อัปเดตทักษะ" : "เพิ่มทักษะ"}
+              </Button>
+              {skillForm.id && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    setSkillForm({
+                      id: "",
+                      categoryId: initialCategories[0]?.id || "",
+                      name: "",
+                      level: 85,
+                      badge: "Core",
+                      roles: [],
+                      sortOrder: 0,
+                    })
+                  }
+                >
+                  ยกเลิก
+                </Button>
+              )}
+            </div>
           </form>
         </div>
 
@@ -576,8 +642,8 @@ export function ProfileSkillsManager({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span
-                    className="h-3 w-3 rounded-full"
-                    style={{ backgroundColor: cat.color }}
+                    className={`h-3 w-3 shrink-0 rounded-pill ${getCategoryColorClass(cat.color)}`}
+                    aria-hidden="true"
                   />
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                     {cat.nameTh}
@@ -592,7 +658,7 @@ export function ProfileSkillsManager({
                         nameTh: cat.nameTh,
                         nameEn: cat.nameEn,
                         icon: cat.icon,
-                        color: cat.color,
+                        color: normalizeCategoryColor(cat.color),
                         sortOrder: cat.sortOrder,
                       })
                     }
@@ -621,11 +687,39 @@ export function ProfileSkillsManager({
                     key={sk.id}
                     className="flex items-center justify-between rounded-lg bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 text-xs"
                   >
-                    <span className="font-medium text-slate-800 dark:text-slate-200">
-                      {sk.name}
-                    </span>
-                    <div className="flex items-center gap-2">
+                    <div className="min-w-0 space-y-1">
+                      <span className="font-medium text-slate-800 dark:text-slate-200">
+                        {sk.name}
+                      </span>
+                      {sk.roles.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {sk.roles.filter(isHiringRole).map((r) => (
+                            <Tag key={r} variant="match" size="sm">
+                              {HIRING_ROLE_LABELS[r].th}
+                            </Tag>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
                       {sk.badge && <Badge variant="outline">{sk.badge}</Badge>}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSkillForm({
+                            id: sk.id,
+                            categoryId: sk.categoryId,
+                            name: sk.name,
+                            level: sk.level,
+                            badge: sk.badge || "",
+                            roles: sk.roles.filter(isHiringRole),
+                            sortOrder: sk.sortOrder,
+                          })
+                        }
+                        className="text-xs text-primary hover:underline px-1 cursor-pointer"
+                      >
+                        แก้
+                      </button>
                       <button
                         type="button"
                         onClick={async () => {

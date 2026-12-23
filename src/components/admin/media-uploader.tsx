@@ -3,17 +3,20 @@
 import * as React from "react";
 import { UploadCloud, Link2, Loader2, ExternalLink, X } from "lucide-react";
 import { Button, Input, Label } from "@/components/ui/primitives";
+import type { MediaFolder } from "@/lib/storage/folders";
 
 export function MediaUploader({
   label,
   value,
   onChange,
+  folder = "media",
   accept = "image/jpeg,image/png,image/webp,image/gif,application/pdf",
   placeholder = "วางลิงก์ URL หรือกดอัปโหลดไฟล์ (<= 4.5MB)",
 }: {
   label: string;
   value: string;
   onChange: (url: string) => void;
+  folder?: MediaFolder;
   accept?: string;
   placeholder?: string;
 }) {
@@ -27,6 +30,7 @@ export function MediaUploader({
     try {
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("folder", folder);
 
       const res = await fetch("/api/upload", {
         method: "POST",

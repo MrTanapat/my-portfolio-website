@@ -21,12 +21,19 @@ import {
 } from "@/actions/admin";
 import { MediaUploader } from "@/components/admin/media-uploader";
 import { MarkdownSplitEditor } from "@/components/admin/markdown-split-editor";
+import { RoleMultiSelect } from "@/components/admin/role-multi-select";
+import {
+  HIRING_ROLE_LABELS,
+  isHiringRole,
+  type HiringRole,
+} from "@/lib/hiring-lens";
 import {
   Badge,
   Button,
   Card,
   Input,
   Label,
+  Tag,
   Textarea,
   ToggleSwitch,
 } from "@/components/ui/primitives";
@@ -43,6 +50,7 @@ const EMPTY_FORM = {
   contentMdEn: "",
   coverImageUrl: "",
   technologiesText: "",
+  roles: [] as HiringRole[],
   demoUrl: "",
   githubUrl: "",
   featured: false,
@@ -81,6 +89,7 @@ export function ProjectsManager({
       contentMdEn: p.contentMdEn || "",
       coverImageUrl: p.coverImageUrl || "",
       technologiesText: p.technologies.join(", "),
+      roles: p.roles.filter(isHiringRole),
       demoUrl: p.demoUrl || "",
       githubUrl: p.githubUrl || "",
       featured: p.featured,
@@ -111,6 +120,7 @@ export function ProjectsManager({
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean),
+      roles: form.roles,
       demoUrl: form.demoUrl || null,
       githubUrl: form.githubUrl || null,
       featured: form.featured,
@@ -243,6 +253,7 @@ export function ProjectsManager({
 
                 <MarkdownSplitEditor
                   label="รายละเอียดเชิงลึก Case Study Markdown (TH) *"
+                  folder="projects"
                   value={form.contentMdTh}
                   onChange={(val) => setForm({ ...form, contentMdTh: val })}
                 />
@@ -271,6 +282,7 @@ export function ProjectsManager({
                 </div>
                 <MarkdownSplitEditor
                   label="Case Study Markdown (EN — Optional)"
+                  folder="projects"
                   value={form.contentMdEn}
                   onChange={(val) => setForm({ ...form, contentMdEn: val })}
                 />
@@ -279,6 +291,7 @@ export function ProjectsManager({
 
             <MediaUploader
               label="รูปปกโปรเจกต์ (Cover Image)"
+              folder="projects"
               accept="image/jpeg,image/png,image/webp,image/gif"
               value={form.coverImageUrl}
               onChange={(url) => setForm({ ...form, coverImageUrl: url })}
@@ -314,6 +327,11 @@ export function ProjectsManager({
                 />
               </div>
             </div>
+
+            <RoleMultiSelect
+              value={form.roles}
+              onChange={(roles) => setForm({ ...form, roles })}
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 items-center">
               <div>
@@ -401,6 +419,11 @@ export function ProjectsManager({
                   {proj.summaryTh}
                 </p>
                 <div className="flex flex-wrap gap-1 pt-1">
+                  {proj.roles.filter(isHiringRole).map((r) => (
+                    <Tag key={r} variant="match" size="sm">
+                      {HIRING_ROLE_LABELS[r].th}
+                    </Tag>
+                  ))}
                   {proj.technologies.slice(0, 5).map((t) => (
                     <span
                       key={t}

@@ -17,6 +17,7 @@ import {
   Menu,
   Palette,
   Settings,
+  Target,
   UserCircle,
   X,
 } from "lucide-react";
@@ -42,6 +43,7 @@ export function AdminSidebar({
   const navItems = [
     { href: "/admin", label: "ภาพรวม & สถิติ", icon: LayoutDashboard },
     { href: "/admin/profile", label: "โปรไฟล์ & ทักษะ", icon: UserCircle },
+    { href: "/admin/roles", label: "Hiring Lens Roles", icon: Target },
     { href: "/admin/projects", label: "ผลงาน (Projects)", icon: FolderKanban },
     { href: "/admin/experience", label: "ประสบการณ์ & การศึกษา", icon: Briefcase },
     { href: "/admin/certificates", label: "ใบรับรอง & รางวัล", icon: Award },

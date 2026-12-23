@@ -13,6 +13,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { getPublicSiteContext } from "@/lib/public-data";
 import { getDictionary, localize } from "@/lib/i18n";
+import { getCategoryColorClass } from "@/lib/hiring-lens";
 import { formatDate, formatMonthYear } from "@/lib/utils";
 import { Badge, Card } from "@/components/ui/primitives";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
@@ -262,8 +263,8 @@ export default async function HomePage() {
                   <Card key={cat.id} className="p-6 space-y-5">
                     <div className="flex items-center gap-3">
                       <span
-                        className="h-3.5 w-3.5 rounded-full shrink-0"
-                        style={{ backgroundColor: cat.color }}
+                        className={`h-3.5 w-3.5 rounded-pill shrink-0 ${getCategoryColorClass(cat.color)}`}
+                        aria-hidden="true"
                       />
                       <h3 className="text-base font-bold text-slate-900 dark:text-white">
                         {catName}

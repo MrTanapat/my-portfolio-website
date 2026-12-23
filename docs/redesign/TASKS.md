@@ -21,7 +21,7 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 |---|---|---|---|
 | 1 | Direction Lock | 4 | 2/4 |
 | 2 | Token Foundation | 6 | 6/6 |
-| 3 | Data for Hiring Lens | 3 | 0/3 |
+| 3 | Data for Hiring Lens | 3 | 3/3 |
 | 4 | Public Redesign | 8 | 0/8 |
 | 5 | Admin Redesign | 5 | 0/5 |
 | 6 | Quality & Release | 5 | 0/5 |
@@ -55,10 +55,10 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 
 ## Phase 3 — Data for Hiring Lens
 
-- [ ] **3.1** Prisma migration: `roles String[]` ใน Project/Skill/Experience, model `RoleLens`, `SkillCategory.color` → token name `M`
-  - DoD: `prisma migrate dev` ผ่าน, ข้อมูลเดิมไม่หาย (สีเดิมถูกแปลงเป็น token ใกล้เคียง)
-- [ ] **3.2** Admin UI: เลือก role ใน Project/Skill/Experience manager + หน้า Role Lens editor `M`
-- [ ] **3.3** Zod validation + seed ตัวอย่าง 4 roles (TH/EN) `S`
+- [x] **3.1** Prisma migration: `roles String[]` ใน Project/Skill/Experience, model `RoleLens`, `SkillCategory.color` → token name `M`
+  - DoD: `prisma migrate dev` ผ่าน, ข้อมูลเดิมไม่หาย (สีเดิมถูกแปลงเป็น token ใกล้เคียง) *(หมายเหตุ: schema + SQL migration + `prisma generate` เสร็จแล้ว รอรัน `prisma migrate deploy/dev` เมื่อเชื่อมต่อ DB)*
+- [x] **3.2** Admin UI: เลือก role ใน Project/Skill/Experience manager + หน้า Role Lens editor `M`
+- [x] **3.3** Zod validation + seed ตัวอย่าง 4 roles (TH/EN) `S`
 
 ## Phase 4 — Public Redesign
 > **Global DoD ของ Phase 4:** ทุก component ต้อง Responsive-first (`375px` → `768px` → `1280px+`), ไม่มี horizontal scroll, touch target ≥ 44px
@@ -110,3 +110,6 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 | 2026-12-23 | 2.4 | Rewrite `src/components/ui/primitives.tsx` ให้ใช้ semantic + component tokens (คง API เดิมครบ), เพิ่ม `SectionHeader`, `Tag`, `Field`, `Badge` variant `match`; แก้ประเด็นจาก Subagent Review: ปรับสี `--palette-green-600`/`--palette-amber-600` ให้ผ่าน contrast AA light mode, ปรับ `ToggleSwitch` unchecked track/thumb ผ่าน non-text contrast 3:1 + คลิก label ได้, แก้ hover `Button` secondary dark mode, ถอด `whitespace-nowrap` บน `Badge` กัน overflow 375px; `typecheck` และ `next build` ผ่าน |
 | 2026-12-23 | 2.5 | เพิ่ม `scripts/check-tokens.ts` และ script `npm run check:tokens` (รองรับ `--strict` และ `--verbose`); baseline `src/` = 70 ไฟล์, 1,094 hits (`tailwind-color`: 1,084, `hex-color`: 10, `primitive-token`: 0, `match-text`: 0); แก้ regex ตรวจ `var(--match)` และ CWD guard ตาม Subagent Review |
 | 2026-12-23 | 2.6 | เพิ่มหน้า `/admin/design` (Living Style Guide) และลิงก์ใน `AdminSidebar` แสดงสี semantic/category, type scale, radius/elevation, buttons, badges/tags, role lens preview, forms, และ toggle compact density; 0 token violations; เพิ่ม `overflow-y-auto` บน sidebar และปรับ grid breakpoint `xl:grid-cols-5` ตาม Subagent Review |
+| 2026-12-23 | 3.1 | เพิ่ม `roles String[] @default([])` ใน `Skill`/`Experience`/`Project`, เพิ่ม model `RoleLens`, เปลี่ยน `SkillCategory.color` default เป็น `'lens'` + สร้าง migration `20261223203000_hiring_lens_roles` พร้อมแปลง hex เดิมเป็น token name; `prisma generate` ผ่าน (รอรัน `prisma migrate` เมื่อต่อ DB ได้) |
+| 2026-12-23 | 3.2 | สร้าง `RoleMultiSelect`, `RoleLensManager` (`/admin/roles`), server actions (`upsertRoleLensAction`, `deleteRoleLensAction`), เพิ่มลิงก์ใน `AdminSidebar` และต่อ role picker ใน Projects/Experience/ProfileSkills + preset 8 token colors; แก้ตาม Subagent Review: แก้จุดสีหน้าแรก `(public)/page.tsx` ใช้ `getCategoryColorClass`, เพิ่มโหมด Edit ของ Skill เดิม, จับ `P2025` + loading/feedback ตอนลบ RoleLens, ล็อก role key ตอนแก้, เพิ่ม `role="group"`/`aria-labelledby`/`htmlFor` |
+| 2026-12-23 | 3.3 | สร้าง `src/lib/hiring-lens.ts` (Single Source of Truth สำหรับ 4 roles & 8 token colors), เพิ่ม Zod validation (`roleLensSchema`, `rolesSchema`, `z.enum(SKILL_CATEGORY_COLORS)`) และอัปเดต `prisma/seed.ts` ให้ seed 4 `RoleLens` (TH/EN) แบบ idempotent; `typecheck`, `check:tokens` (`1090` hits), และ `next build` ผ่าน |

@@ -473,6 +473,7 @@ export function ConfigManager({
 
           <MediaUploader
             label="รูปภาพพรีวิวเวลาแชร์ลิงก์ (OpenGraph Image)"
+            folder="profile"
             accept="image/jpeg,image/png,image/webp"
             value={form.seoDefaults.ogImageUrl}
             onChange={(url) =>

@@ -83,7 +83,7 @@ model SkillCategory {
   nameTh    String
   nameEn    String
   icon      String   @default("Code")
-  color     String   @default("#3b82f6")
+  color     String   @default("lens")
   sortOrder Int      @default(0)
   visible   Boolean  @default(true)
   skills    Skill[]
@@ -98,6 +98,7 @@ model Skill {
   name       String
   level      Int           @default(85)
   badge      String?
+  roles      String[]      @default([])
   sortOrder  Int           @default(0)
   visible    Boolean       @default(true)
   createdAt  DateTime      @default(now())
@@ -121,6 +122,7 @@ model Experience {
   endDate         DateTime?
   isCurrent       Boolean        @default(false)
   technologies    String[]
+  roles           String[]       @default([])
   companyUrl      String?
   sortOrder       Int            @default(0)
   visible         Boolean        @default(true)
@@ -142,6 +144,7 @@ model Project {
   coverImageUrl String?
   galleryUrls   String[]
   technologies  String[]
+  roles         String[]      @default([])
   demoUrl       String?
   githubUrl     String?
   featured      Boolean       @default(false)
@@ -153,6 +156,21 @@ model Project {
   updatedAt     DateTime      @updatedAt
 
   @@index([status, featured, sortOrder])
+}
+
+model RoleLens {
+  id         String   @id @default(cuid())
+  role       String   @unique
+  labelTh    String
+  labelEn    String
+  headlineTh String
+  headlineEn String
+  summaryTh  String   @db.Text
+  summaryEn  String   @db.Text
+  sortOrder  Int      @default(0)
+  visible    Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model Certificate {

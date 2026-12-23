@@ -14,6 +14,12 @@ import {
 } from "lucide-react";
 import { deleteMediaAssetAction } from "@/actions/admin";
 import { Badge, Button, Card } from "@/components/ui/primitives";
+import {
+  MEDIA_FOLDER_LABELS,
+  MEDIA_FOLDERS,
+  resolveMediaFolder,
+  type MediaFolder,
+} from "@/lib/storage/folders";
 import { formatBytes, formatDate } from "@/lib/utils";
 
 export function MediaLibraryManager({
@@ -25,6 +31,7 @@ export function MediaLibraryManager({
 }) {
   const router = useRouter();
   const [uploading, setUploading] = React.useState(false);
+  const [targetFolder, setTargetFolder] = React.useState<MediaFolder>("media");
   const [error, setError] = React.useState<string | null>(null);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
@@ -37,6 +44,7 @@ export function MediaLibraryManager({
     try {
       const fd = new FormData();
       fd.append("file", file);
+      fd.append("folder", targetFolder);
       const res = await fetch("/api/upload", { method: "POST", body: fd });
       const json = (await res.json()) as { ok: boolean; error?: string };
       if (!json.ok) {
@@ -74,9 +82,24 @@ export function MediaLibraryManager({
             </strong>{" "}
             · ทั้งหมด {initialAssets.length} ไฟล์ ({formatBytes(totalBytes)})
           </p>
+          <p className="mt-1 text-xs text-fg-muted">
+            โครงสร้างโฟลเดอร์: <code className="font-mono">Portfolio-CMS-Uploads/&#123;profile, resume, projects, certificates, blog, media&#125;/</code>
+          </p>
         </div>
 
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="เลือกโฟลเดอร์ปลายทาง"
+            value={targetFolder}
+            onChange={(e) => setTargetFolder(resolveMediaFolder(e.target.value))}
+            className="h-(--button-height-md) rounded-control border border-border-strong bg-surface px-3 text-small text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            {MEDIA_FOLDERS.map((folderKey) => (
+              <option key={folderKey} value={folderKey}>
+                {MEDIA_FOLDER_LABELS[folderKey]}
+              </option>
+            ))}
+          </select>
           <input
             ref={fileRef}
             type="file"
