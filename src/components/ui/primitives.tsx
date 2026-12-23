@@ -3,26 +3,26 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-small font-medium transition-[color,background-color,border-color,opacity,transform] duration-(--duration-fast) ease-emphasized focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
   {
     variants: {
       variant: {
         primary:
-          "bg-blue-600 text-white shadow-sm hover:bg-blue-500 active:scale-[0.99]",
+          "bg-primary text-primary-fg shadow-raised hover:bg-primary-hover active:scale-[0.99]",
         secondary:
-          "bg-slate-200 text-slate-900 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700",
+          "bg-surface-muted text-fg hover:bg-border-strong active:scale-[0.99]",
         outline:
-          "border border-slate-300 bg-transparent text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800/70",
+          "border border-border-strong bg-transparent text-fg hover:bg-surface-muted active:scale-[0.99]",
         ghost:
-          "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70",
+          "bg-transparent text-fg-muted hover:bg-surface-muted hover:text-fg",
         destructive:
-          "bg-red-600 text-white shadow-sm hover:bg-red-500",
+          "bg-danger text-fg-inverse shadow-raised hover:opacity-90 active:scale-[0.99]",
       },
       size: {
-        sm: "h-8 px-3 text-xs",
-        md: "h-10 px-4 py-2",
-        lg: "h-11 px-6 text-base",
-        icon: "h-9 w-9",
+        sm: "h-(--button-height-sm) px-3 text-caption",
+        md: "h-(--button-height-md) px-(--button-padding-x)",
+        lg: "h-(--button-height-lg) px-6 text-body",
+        icon: "h-(--button-height-md) w-(--button-height-md) shrink-0 p-0",
       },
     },
     defaultVariants: {
@@ -54,7 +54,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:placeholder:text-slate-500",
+      "flex h-(--field-height) w-full rounded-control border border-border-strong bg-surface px-(--field-padding-x) py-2 text-small text-fg placeholder:text-fg-subtle transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger focus-visible:aria-invalid:border-danger aria-invalid:focus-visible:ring-danger",
       className
     )}
     {...props}
@@ -69,7 +69,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "flex min-h-[96px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-100 dark:placeholder:text-slate-500",
+      "flex min-h-24 w-full rounded-control border border-border-strong bg-surface px-(--field-padding-x) py-2.5 text-small text-fg placeholder:text-fg-subtle transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger focus-visible:aria-invalid:border-danger aria-invalid:focus-visible:ring-danger",
       className
     )}
     {...props}
@@ -84,7 +84,7 @@ export function Label({
   return (
     <label
       className={cn(
-        "block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400 mb-1.5",
+        "mb-1.5 block text-caption font-semibold text-fg-muted",
         className
       )}
       {...props}
@@ -99,7 +99,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800/80 dark:bg-slate-900/70",
+        "rounded-panel border border-border bg-surface text-fg shadow-raised",
         className
       )}
       {...props}
@@ -107,36 +107,43 @@ export function Card({
   );
 }
 
-export function Badge({
-  className,
-  variant = "default",
-  ...props
-}: React.HTMLAttributes<HTMLSpanElement> & {
-  variant?: "default" | "success" | "warning" | "danger" | "outline";
-}) {
-  const styles = {
-    default:
-      "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60",
-    success:
-      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60",
-    warning:
-      "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60",
-    danger:
-      "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/60",
-    outline:
-      "bg-transparent text-slate-600 border-slate-300 dark:text-slate-300 dark:border-slate-700",
-  }[variant];
+const badgeVariants = cva(
+  "inline-flex max-w-full items-center gap-1 rounded-pill border px-2.5 py-0.5 text-caption font-medium",
+  {
+    variants: {
+      variant: {
+        default: "border-primary/20 bg-primary-soft text-primary-soft-fg",
+        success: "border-success/25 bg-success-soft text-success",
+        warning: "border-warning/25 bg-warning-soft text-warning",
+        danger: "border-danger/25 bg-danger-soft text-danger",
+        match: "border-transparent bg-match text-match-fg",
+        outline: "border-border-strong bg-transparent text-fg-muted",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+);
 
+export interface BadgeProps
+  extends React.HTMLAttributes<HTMLSpanElement>,
+    VariantProps<typeof badgeVariants> {}
+
+export function Badge({ className, variant = "default", ...props }: BadgeProps) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
-        styles,
-        className
-      )}
-      {...props}
-    />
+    <span className={cn(badgeVariants({ variant }), className)} {...props} />
   );
+}
+
+export interface ToggleSwitchProps {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label?: string;
+  description?: string;
+  disabled?: boolean;
+  id?: string;
+  className?: string;
 }
 
 export function ToggleSwitch({
@@ -144,45 +151,199 @@ export function ToggleSwitch({
   onChange,
   label,
   description,
-}: {
-  checked: boolean;
-  onChange: (next: boolean) => void;
-  label?: string;
-  description?: string;
-}) {
+  disabled = false,
+  id,
+  className,
+}: ToggleSwitchProps) {
+  const generatedId = React.useId();
+  const switchId = id ?? `${generatedId}-switch`;
+  const labelId = label ? `${generatedId}-label` : undefined;
+  const descriptionId = description ? `${generatedId}-desc` : undefined;
+
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className={cn("flex items-center justify-between gap-4", className)}>
       {(label || description) && (
-        <div>
+        <div className="min-w-0">
           {label && (
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+            <label
+              id={labelId}
+              htmlFor={switchId}
+              className="block cursor-pointer text-small font-medium text-fg"
+            >
               {label}
-            </p>
+            </label>
           )}
           {description && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p id={descriptionId} className="text-caption text-fg-muted">
               {description}
             </p>
           )}
         </div>
       )}
       <button
+        id={switchId}
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-labelledby={labelId}
+        aria-describedby={descriptionId}
+        disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
-          "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
-          checked ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-700"
+          "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-pill border-2 border-transparent transition-colors duration-(--duration-fast) ease-emphasized focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-50",
+          checked ? "bg-primary" : "bg-fg-subtle"
         )}
       >
         <span
           className={cn(
-            "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200",
-            checked ? "translate-x-5" : "translate-x-0"
+            "pointer-events-none inline-block h-5 w-5 transform rounded-pill shadow-raised transition-transform duration-(--duration-base) ease-emphasized",
+            checked ? "translate-x-5 bg-primary-fg" : "translate-x-0 bg-surface"
           )}
         />
       </button>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+ * New primitives for Redesign v3
+ * ------------------------------------------------------------------------- */
+
+export interface SectionHeaderProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+  eyebrow?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  action?: React.ReactNode;
+  align?: "left" | "center";
+  as?: "h1" | "h2" | "h3";
+}
+
+export function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  action,
+  align = "left",
+  as: Heading = "h2",
+  className,
+  ...props
+}: SectionHeaderProps) {
+  const headingSize = {
+    h1: "text-h1",
+    h2: "text-h2",
+    h3: "text-h3",
+  }[Heading];
+
+  const isCentered = align === "center";
+
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-3",
+        isCentered
+          ? "items-center text-center"
+          : "sm:flex-row sm:items-end sm:justify-between",
+        className
+      )}
+      {...props}
+    >
+      <div className={cn("min-w-0 max-w-(--container-content)", isCentered && "mx-auto")}>
+        {eyebrow && (
+          <p className="mb-1.5 text-caption font-semibold uppercase tracking-wider text-primary">
+            {eyebrow}
+          </p>
+        )}
+        <Heading
+          className={cn(
+            "font-display font-bold tracking-tight text-fg",
+            headingSize
+          )}
+        >
+          {title}
+        </Heading>
+        {description && (
+          <p className="mt-2 text-body text-fg-muted">{description}</p>
+        )}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
+  );
+}
+
+const tagVariants = cva(
+  "inline-flex items-center justify-center gap-1.5 rounded-pill border font-medium whitespace-nowrap",
+  {
+    variants: {
+      variant: {
+        default: "border-border bg-surface-muted text-fg",
+        primary: "border-primary/25 bg-primary-soft text-primary-soft-fg",
+        match: "border-transparent bg-match text-match-fg",
+        outline: "border-border-strong bg-transparent text-fg-muted",
+        success: "border-success/25 bg-success-soft text-success",
+        warning: "border-warning/25 bg-warning-soft text-warning",
+        danger: "border-danger/25 bg-danger-soft text-danger",
+      },
+      size: {
+        sm: "h-7 px-2.5 text-caption",
+        md: "h-(--chip-height) px-(--chip-padding-x) text-small",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "md",
+    },
+  }
+);
+
+export interface TagProps
+  extends React.HTMLAttributes<HTMLSpanElement>,
+    VariantProps<typeof tagVariants> {}
+
+export function Tag({ className, variant, size, ...props }: TagProps) {
+  return (
+    <span className={cn(tagVariants({ variant, size }), className)} {...props} />
+  );
+}
+
+export interface FieldProps extends React.HTMLAttributes<HTMLDivElement> {
+  label?: React.ReactNode;
+  htmlFor?: string;
+  hint?: React.ReactNode;
+  error?: React.ReactNode;
+  required?: boolean;
+}
+
+export function Field({
+  label,
+  htmlFor,
+  hint,
+  error,
+  required,
+  className,
+  children,
+  ...props
+}: FieldProps) {
+  return (
+    <div className={cn("min-w-0 space-y-1.5", className)} {...props}>
+      {label && (
+        <Label htmlFor={htmlFor} className="mb-0">
+          {label}
+          {required && (
+            <span className="ml-0.5 text-danger" aria-hidden="true">
+              *
+            </span>
+          )}
+        </Label>
+      )}
+      {children}
+      {error ? (
+        <p role="alert" className="text-caption text-danger">
+          {error}
+        </p>
+      ) : (
+        hint && <p className="text-caption text-fg-muted">{hint}</p>
+      )}
     </div>
   );
 }

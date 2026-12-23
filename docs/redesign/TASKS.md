@@ -20,7 +20,7 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 | Phase | งาน | Tasks | เสร็จ |
 |---|---|---|---|
 | 1 | Direction Lock | 4 | 2/4 |
-| 2 | Token Foundation | 6 | 3/6 |
+| 2 | Token Foundation | 6 | 6/6 |
 | 3 | Data for Hiring Lens | 3 | 0/3 |
 | 4 | Public Redesign | 8 | 0/8 |
 | 5 | Admin Redesign | 5 | 0/5 |
@@ -46,11 +46,11 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 - [x] **2.3** ฟอนต์ใหม่ (`Bai Jamjuree` + `Anuphan`) + default theme = light `S`
   - Files: `src/app/layout.tsx`, `theme-provider.tsx`, `prisma/schema.prisma`, `prisma/seed.ts`, `src/lib/validations.ts`, `prisma/migrations/20261222150000_default_theme_light/migration.sql`
   - DoD: เปิดเว็บครั้งแรก (ไม่มี cookie) ได้ light mode, ภาษาไทยแสดงด้วยฟอนต์ใหม่ (หมายเหตุ: DB migration รอรันเมื่อเปิด Docker DB)
-- [ ] **2.4** Rewrite `components/ui/primitives.tsx` ให้ใช้ semantic token (คง API เดิม) + เพิ่ม `SectionHeader`, `Tag`, `Field` `M`
+- [x] **2.4** Rewrite `components/ui/primitives.tsx` ให้ใช้ semantic token (คง API เดิม) + เพิ่ม `SectionHeader`, `Tag`, `Field` `M`
   - DoD: หน้า Admin ทุกหน้ายังเปิดได้และไม่มี layout พัง
-- [ ] **2.5** สคริปต์ `npm run check:tokens` (หา `slate-*`, `blue-*`, hex ดิบใน `src/`) `S`
+- [x] **2.5** สคริปต์ `npm run check:tokens` (หา `slate-*`, `blue-*`, hex ดิบใน `src/`) `S`
   - DoD: รันแล้วได้รายงานจำนวนจุดที่ยังไม่ migrate (ช่วงนี้ยังไม่ต้อง fail)
-- [ ] **2.6** หน้า `/admin/design` (Living style guide) `M`
+- [x] **2.6** หน้า `/admin/design` (Living style guide) `M`
   - DoD: แสดงสี, type scale, radius, ปุ่ม, ฟอร์ม, badge ครบทั้ง light/dark
 
 ## Phase 3 — Data for Hiring Lens
@@ -107,3 +107,6 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 | 2026-12-22 | 2.1 | สร้าง branch `feature/redesign-v3` และ commit `docs/redesign/` (`89018c7`) |
 | 2026-12-22 | 2.2 | สร้าง token 3 ชั้น (`src/styles/tokens.*.css`) + `@theme inline` + dark mode + reduced-motion + `[data-density="compact"]`; ตรวจ CSS utilities ผ่าน 17/17 |
 | 2026-12-22 | 2.3 | เปลี่ยนฟอนต์เป็น `Bai_Jamjuree` + `Anuphan`, ตั้ง default theme เป็น `light` ใน layout/provider/schema/seed/validations + เพิ่ม migration `20261222150000_default_theme_light` (รอรันเมื่อเปิด Docker DB); `typecheck` และ `next build` ผ่าน |
+| 2026-12-23 | 2.4 | Rewrite `src/components/ui/primitives.tsx` ให้ใช้ semantic + component tokens (คง API เดิมครบ), เพิ่ม `SectionHeader`, `Tag`, `Field`, `Badge` variant `match`; แก้ประเด็นจาก Subagent Review: ปรับสี `--palette-green-600`/`--palette-amber-600` ให้ผ่าน contrast AA light mode, ปรับ `ToggleSwitch` unchecked track/thumb ผ่าน non-text contrast 3:1 + คลิก label ได้, แก้ hover `Button` secondary dark mode, ถอด `whitespace-nowrap` บน `Badge` กัน overflow 375px; `typecheck` และ `next build` ผ่าน |
+| 2026-12-23 | 2.5 | เพิ่ม `scripts/check-tokens.ts` และ script `npm run check:tokens` (รองรับ `--strict` และ `--verbose`); baseline `src/` = 70 ไฟล์, 1,094 hits (`tailwind-color`: 1,084, `hex-color`: 10, `primitive-token`: 0, `match-text`: 0); แก้ regex ตรวจ `var(--match)` และ CWD guard ตาม Subagent Review |
+| 2026-12-23 | 2.6 | เพิ่มหน้า `/admin/design` (Living Style Guide) และลิงก์ใน `AdminSidebar` แสดงสี semantic/category, type scale, radius/elevation, buttons, badges/tags, role lens preview, forms, และ toggle compact density; 0 token violations; เพิ่ม `overflow-y-auto` บน sidebar และปรับ grid breakpoint `xl:grid-cols-5` ตาม Subagent Review |
