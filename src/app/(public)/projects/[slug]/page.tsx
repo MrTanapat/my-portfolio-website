@@ -6,8 +6,9 @@ import { ArrowLeft, ExternalLink, Github } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 import { getPublicSiteContext } from "@/lib/public-data";
+import { HIRING_ROLE_LABELS, isHiringRole } from "@/lib/hiring-lens";
 import { getDictionary, localize } from "@/lib/i18n";
-import { Badge, Card } from "@/components/ui/primitives";
+import { Badge, Card, Tag } from "@/components/ui/primitives";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
 import { AnalyticsBeacon } from "@/components/public/analytics-beacon";
 
@@ -53,9 +54,10 @@ export default async function ProjectCaseStudyPage({
   const title = localize(rec, "title", locale);
   const summary = localize(rec, "summary", locale);
   const contentMd = localize(rec, "contentMd", locale);
+  const matchedRoles = project.roles.filter(isHiringRole);
 
   return (
-    <article className="mx-auto max-w-4xl px-4 py-14 sm:px-6 space-y-8">
+    <article className="mx-auto max-w-4xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
       <AnalyticsBeacon
         eventType="PROJECT_CLICK"
         path={`/projects/${project.slug}`}
@@ -66,9 +68,9 @@ export default async function ProjectCaseStudyPage({
       <div className="space-y-4">
         <Link
           href="/projects"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+          className="inline-flex min-h-11 items-center gap-1.5 text-small font-medium text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-10"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t.sections.backToProjects}
         </Link>
 
@@ -78,11 +80,21 @@ export default async function ProjectCaseStudyPage({
           </div>
         )}
 
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+        {matchedRoles.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {matchedRoles.map((role) => (
+              <Tag key={role} variant="match" size="sm">
+                {HIRING_ROLE_LABELS[role][locale]}
+              </Tag>
+            ))}
+          </div>
+        )}
+
+        <h1 className="font-display text-h1 font-bold tracking-tight text-fg">
           {title}
         </h1>
 
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p className="max-w-(--container-content) text-lead text-fg-muted">
           {summary}
         </p>
 
@@ -95,15 +107,15 @@ export default async function ProjectCaseStudyPage({
             ))}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {project.githubUrl && (
               <a
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 px-4 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex h-(--button-height-md) items-center gap-2 rounded-control border border-border-strong bg-surface px-4 text-small font-semibold text-fg transition-colors duration-(--duration-fast) hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
-                <Github className="h-4 w-4" />
+                <Github className="h-4 w-4" aria-hidden="true" />
                 {t.sections.sourceCode}
               </a>
             )}
@@ -112,9 +124,9 @@ export default async function ProjectCaseStudyPage({
                 href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-500"
+                className="inline-flex h-(--button-height-md) items-center gap-2 rounded-control bg-primary px-4 text-small font-semibold text-primary-fg shadow-raised transition-colors duration-(--duration-fast) hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
-                <ExternalLink className="h-4 w-4" />
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 {t.sections.liveDemo}
               </a>
             )}
@@ -123,7 +135,7 @@ export default async function ProjectCaseStudyPage({
       </div>
 
       {project.coverImageUrl && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="overflow-hidden rounded-panel border border-border shadow-raised">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={project.coverImageUrl}
@@ -133,7 +145,7 @@ export default async function ProjectCaseStudyPage({
         </div>
       )}
 
-      <Card className="p-6 sm:p-10">
+      <Card className="p-(--panel-padding) sm:p-10">
         <MarkdownRenderer content={contentMd} />
       </Card>
     </article>

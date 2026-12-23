@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getPublicSiteContext } from "@/lib/public-data";
 import { getDictionary, localize } from "@/lib/i18n";
 import { formatDate } from "@/lib/utils";
-import { Badge, Card } from "@/components/ui/primitives";
+import { Badge, Card, SectionHeader } from "@/components/ui/primitives";
 import { AnalyticsBeacon } from "@/components/public/analytics-beacon";
 
 export default async function BlogIndexPage() {
@@ -18,26 +18,35 @@ export default async function BlogIndexPage() {
   });
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 space-y-10">
+    <div className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6 sm:py-16">
       <AnalyticsBeacon eventType="PAGE_VIEW" path="/blog" />
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+          className="inline-flex min-h-11 items-center gap-1.5 text-small font-medium text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-10"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t.sections.backToHome}
         </Link>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          {t.sections.blogTitle}
-        </h1>
-        <p className="text-slate-600 dark:text-slate-400 max-w-2xl">
-          {t.sections.blogSubtitle}
-        </p>
+        <SectionHeader
+          as="h1"
+          eyebrow={locale === "en" ? "Writing" : "บทความ"}
+          title={t.sections.blogTitle}
+          description={t.sections.blogSubtitle}
+        />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {posts.length === 0 ? (
+        <Card className="p-8 text-center">
+          <p className="text-small text-fg-muted">
+            {locale === "en"
+              ? "No articles published yet."
+              : "ยังไม่มีบทความที่เผยแพร่ในขณะนี้"}
+          </p>
+        </Card>
+      ) : (
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {posts.map((post) => {
           const rec = post as unknown as Record<string, unknown>;
           const title = localize(rec, "title", locale);
@@ -47,41 +56,41 @@ export default async function BlogIndexPage() {
             <Link
               key={post.id}
               href={`/blog/${post.slug}`}
-              className="group block"
+              className="group block rounded-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
-              <Card className="h-full overflow-hidden flex flex-col justify-between transition hover:-translate-y-1 hover:border-blue-500/50 hover:shadow-md">
+              <Card className="flex h-full min-w-0 flex-col justify-between overflow-hidden transition-[border-color,transform] duration-(--duration-base) ease-emphasized group-hover:-translate-y-0.5 group-hover:border-primary/50">
                 <div>
                   {post.coverImageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={post.coverImageUrl}
                       alt={title}
-                      className="h-44 w-full object-cover border-b border-slate-200 dark:border-slate-800"
+                      className="h-44 w-full border-b border-border object-cover"
                     />
                   )}
-                  <div className="p-6 space-y-3">
-                    <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                  <div className="space-y-3 p-(--panel-padding)">
+                    <div className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
                       <span>
                         {formatDate(post.publishedAt || post.createdAt, locale)}
                       </span>
-                      <span>·</span>
+                      <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5" />
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                         {post.readingTimeMin} {t.sections.minRead}
                       </span>
                     </div>
 
-                    <h2 className="text-xl font-bold text-slate-900 group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+                    <h2 className="font-display text-lead font-bold text-fg transition-colors duration-(--duration-fast) group-hover:text-primary">
                       {title}
                     </h2>
 
-                    <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-3">
+                    <p className="line-clamp-3 text-small text-fg-muted">
                       {excerpt}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 px-6 pb-6">
+                <div className="flex flex-wrap gap-1.5 px-(--panel-padding) pb-(--panel-padding)">
                   {post.tags.map((tag) => (
                     <Badge key={tag} variant="outline">
                       #{tag}
@@ -93,6 +102,7 @@ export default async function BlogIndexPage() {
           );
         })}
       </div>
+      )}
     </div>
   );
 }

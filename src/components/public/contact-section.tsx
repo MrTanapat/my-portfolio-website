@@ -12,7 +12,14 @@ import {
   Send,
   Twitter,
 } from "lucide-react";
-import { Button, Card, Input, Label, Textarea } from "@/components/ui/primitives";
+import {
+  Button,
+  Card,
+  Field,
+  Input,
+  SectionHeader,
+  Textarea,
+} from "@/components/ui/primitives";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
 export function ContactSection({
@@ -78,19 +85,16 @@ export function ContactSection({
   };
 
   return (
-    <section id="contact" className="py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
-        <div className="max-w-2xl space-y-2">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            {t.sections.contactTitle}
-          </h2>
-          <p className="text-slate-600 dark:text-slate-400">
-            {t.sections.contactSubtitle}
-          </p>
-        </div>
+    <section id="contact" className="bg-surface py-(--spacing-section)">
+      <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+        <SectionHeader
+          eyebrow={locale === "en" ? "Get in touch" : "ติดต่อ"}
+          title={t.sections.contactTitle}
+          description={t.sections.contactSubtitle}
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-          <Card className="p-6 sm:p-8 lg:col-span-3">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
+          <Card className="bg-canvas p-(--panel-padding) sm:p-8 lg:col-span-3">
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Hidden Honeypot field for bot filtering */}
               <div className="hidden" aria-hidden="true">
@@ -107,9 +111,8 @@ export function ContactSection({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="contact-name">{t.sections.nameLabel} *</Label>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field label={t.sections.nameLabel} htmlFor="contact-name" required>
                   <Input
                     id="contact-name"
                     required
@@ -117,11 +120,8 @@ export function ContactSection({
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                   />
-                </div>
-                <div>
-                  <Label htmlFor="contact-email">
-                    {t.sections.emailLabel} *
-                  </Label>
+                </Field>
+                <Field label={t.sections.emailLabel} htmlFor="contact-email" required>
                   <Input
                     id="contact-email"
                     type="email"
@@ -131,13 +131,10 @@ export function ContactSection({
                       setForm({ ...form, email: e.target.value })
                     }
                   />
-                </div>
+                </Field>
               </div>
 
-              <div>
-                <Label htmlFor="contact-subject">
-                  {t.sections.subjectLabel}
-                </Label>
+              <Field label={t.sections.subjectLabel} htmlFor="contact-subject">
                 <Input
                   id="contact-subject"
                   value={form.subject}
@@ -145,12 +142,9 @@ export function ContactSection({
                     setForm({ ...form, subject: e.target.value })
                   }
                 />
-              </div>
+              </Field>
 
-              <div>
-                <Label htmlFor="contact-message">
-                  {t.sections.messageLabel} *
-                </Label>
+              <Field label={t.sections.messageLabel} htmlFor="contact-message" required>
                 <Textarea
                   id="contact-message"
                   rows={5}
@@ -161,45 +155,51 @@ export function ContactSection({
                     setForm({ ...form, message: e.target.value })
                   }
                 />
-              </div>
+              </Field>
 
               {status === "success" && (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <div
+                  role="status"
+                  className="flex items-center gap-2 rounded-control border border-success/25 bg-success-soft px-4 py-3 text-small text-success"
+                >
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {t.sections.sendSuccess}
                 </div>
               )}
 
               {status === "error" && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+                <div
+                  role="alert"
+                  className="rounded-control border border-danger/25 bg-danger-soft px-4 py-3 text-small text-danger"
+                >
                   {errorText}
                 </div>
               )}
 
               <Button type="submit" size="lg" disabled={sending}>
                 {sending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Send className="h-4 w-4" />
+                  <Send className="h-4 w-4" aria-hidden="true" />
                 )}
                 {sending ? t.sections.sending : t.sections.sendButton}
               </Button>
             </form>
           </Card>
 
-          <Card className="p-6 sm:p-8 lg:col-span-2 flex flex-col justify-between space-y-6">
+          <Card className="flex flex-col justify-between space-y-6 bg-canvas p-(--panel-padding) sm:p-8 lg:col-span-2">
             <div className="space-y-5">
               <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
-                  <Mail className="h-5 w-5" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
+                  <Mail className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <div className="min-w-0">
+                  <p className="text-caption font-semibold text-fg-muted">
                     Email
                   </p>
                   <a
                     href={`mailto:${email}`}
-                    className="text-sm font-medium text-slate-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400"
+                    className="break-all text-small font-medium text-fg hover:text-primary"
                   >
                     {email}
                   </a>
@@ -208,48 +208,45 @@ export function ContactSection({
 
               {phone && (
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
-                    <Phone className="h-5 w-5" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
+                    <Phone className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <div className="min-w-0">
+                    <p className="text-caption font-semibold text-fg-muted">
                       Phone
                     </p>
-                    <p className="text-sm font-medium text-slate-900 dark:text-white">
-                      {phone}
-                    </p>
+                    <p className="text-small font-medium text-fg">{phone}</p>
                   </div>
                 </div>
               )}
 
               {location && (
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
-                    <MapPin className="h-5 w-5" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
+                    <MapPin className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <div className="min-w-0">
+                    <p className="text-caption font-semibold text-fg-muted">
                       Location
                     </p>
-                    <p className="text-sm font-medium text-slate-900 dark:text-white">
-                      {location}
-                    </p>
+                    <p className="text-small font-medium text-fg">{location}</p>
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <div className="space-y-3 border-t border-border pt-5">
+              <p className="text-caption font-semibold text-fg-muted">
                 Social Profiles
               </p>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 {socialLinks.github && (
                   <a
                     href={socialLinks.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+                    aria-label="GitHub"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-border-strong bg-surface text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     <Github className="h-5 w-5" />
                   </a>
@@ -259,7 +256,8 @@ export function ContactSection({
                     href={socialLinks.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+                    aria-label="LinkedIn"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-border-strong bg-surface text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     <Linkedin className="h-5 w-5" />
                   </a>
@@ -269,7 +267,8 @@ export function ContactSection({
                     href={socialLinks.twitter}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+                    aria-label="X / Twitter"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-border-strong bg-surface text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     <Twitter className="h-5 w-5" />
                   </a>

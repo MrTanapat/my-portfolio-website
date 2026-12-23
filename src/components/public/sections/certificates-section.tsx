@@ -1,0 +1,85 @@
+import type { Certificate } from "@prisma/client";
+import { Award, ExternalLink } from "lucide-react";
+import { getDictionary, localize, type Locale } from "@/lib/i18n";
+import { formatMonthYear } from "@/lib/utils";
+import { Card, SectionHeader } from "@/components/ui/primitives";
+
+export function CertificatesSection({
+  certificates,
+  locale,
+}: {
+  certificates: Certificate[];
+  locale: Locale;
+}) {
+  if (certificates.length === 0) return null;
+  const t = getDictionary(locale);
+
+  return (
+    <section
+      id="certificates"
+      className="border-b border-border bg-surface py-(--spacing-section)"
+    >
+      <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+        <SectionHeader
+          eyebrow={locale === "en" ? "Credentials" : "ใบรับรอง"}
+          title={t.sections.certificatesTitle}
+          description={t.sections.certificatesSubtitle}
+        />
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {certificates.map((cert) => {
+            const certRec = cert as unknown as Record<string, unknown>;
+            const title = localize(certRec, "title", locale);
+            const desc = localize(certRec, "description", locale);
+
+            return (
+              <Card
+                key={cert.id}
+                className="flex min-w-0 flex-col justify-between overflow-hidden bg-canvas"
+              >
+                <div>
+                  {cert.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={cert.imageUrl}
+                      alt={title}
+                      className="h-44 w-full border-b border-border object-cover"
+                    />
+                  )}
+                  <div className="space-y-2 p-5">
+                    <div className="flex items-center gap-2 text-caption font-semibold text-primary">
+                      <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        {cert.issuer} · {formatMonthYear(cert.issueDate, locale)}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-body font-bold text-fg">
+                      {title}
+                    </h3>
+                    {desc && (
+                      <p className="text-caption text-fg-muted">{desc}</p>
+                    )}
+                  </div>
+                </div>
+
+                {cert.credentialUrl && (
+                  <div className="border-t border-border px-5 py-3">
+                    <a
+                      href={cert.credentialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9"
+                    >
+                      {t.sections.verifyCredential}
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

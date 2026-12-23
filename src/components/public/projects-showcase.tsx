@@ -4,20 +4,28 @@ import * as React from "react";
 import Link from "next/link";
 import type { Project } from "@prisma/client";
 import { ArrowUpRight, ExternalLink, Github, Sparkles } from "lucide-react";
-import { Badge, Card } from "@/components/ui/primitives";
+import { HIRING_ROLE_LABELS, type HiringRole } from "@/lib/hiring-lens";
 import { getDictionary, localize, type Locale } from "@/lib/i18n";
+import { Badge, Card, Tag } from "@/components/ui/primitives";
+import { cn } from "@/lib/utils";
 
 export function ProjectsShowcase({
   projects,
   locale,
+  activeRole = null,
   showFilter = true,
 }: {
   projects: Project[];
   locale: Locale;
+  activeRole?: HiringRole | null;
   showFilter?: boolean;
 }) {
   const t = getDictionary(locale);
   const [activeTech, setActiveTech] = React.useState<string>("ALL");
+
+  const activeRoleLabel = activeRole
+    ? HIRING_ROLE_LABELS[activeRole][locale]
+    : null;
 
   const allTechs = React.useMemo(() => {
     const set = new Set<string>();
@@ -27,23 +35,40 @@ export function ProjectsShowcase({
     return Array.from(set);
   }, [projects]);
 
-  const filtered =
-    activeTech === "ALL"
-      ? projects
-      : projects.filter((p) => p.technologies.includes(activeTech));
+  const sortedAndFiltered = React.useMemo(() => {
+    const base =
+      activeTech === "ALL"
+        ? projects
+        : projects.filter((p) => p.technologies.includes(activeTech));
+
+    if (!activeRole) return base;
+
+    // Stable sort: matching projects come first, preserving DB sort order within each group.
+    return [...base].sort((a, b) => {
+      const aMatch = a.roles.includes(activeRole) ? 1 : 0;
+      const bMatch = b.roles.includes(activeRole) ? 1 : 0;
+      return bMatch - aMatch;
+    });
+  }, [projects, activeTech, activeRole]);
 
   return (
     <div className="space-y-8">
       {showFilter && allTechs.length > 1 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div
+          role="group"
+          aria-label={locale === "en" ? "Filter by technology" : "กรองตามเทคโนโลยี"}
+          className="flex flex-wrap items-center gap-2"
+        >
           <button
             type="button"
+            aria-pressed={activeTech === "ALL"}
             onClick={() => setActiveTech("ALL")}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            className={cn(
+              "inline-flex min-h-11 cursor-pointer items-center rounded-pill border px-4 text-caption font-semibold transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-10",
               activeTech === "ALL"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "bg-slate-200/70 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800"
-            }`}
+                ? "border-transparent bg-primary text-primary-fg"
+                : "border-border-strong bg-surface text-fg-muted hover:bg-surface-muted hover:text-fg"
+            )}
           >
             {t.sections.filterAll} ({projects.length})
           </button>
@@ -51,12 +76,14 @@ export function ProjectsShowcase({
             <button
               key={tech}
               type="button"
+              aria-pressed={activeTech === tech}
               onClick={() => setActiveTech(tech)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+              className={cn(
+                "inline-flex min-h-11 cursor-pointer items-center rounded-pill border px-3.5 text-caption font-medium transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-10",
                 activeTech === tech
-                  ? "bg-blue-600 text-white shadow-xs"
-                  : "bg-slate-200/70 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800"
-              }`}
+                  ? "border-transparent bg-primary text-primary-fg"
+                  : "border-border-strong bg-surface text-fg-muted hover:bg-surface-muted hover:text-fg"
+              )}
             >
               {tech}
             </button>
@@ -64,52 +91,77 @@ export function ProjectsShowcase({
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filtered.map((project) => {
+      {sortedAndFiltered.length === 0 ? (
+        <Card className="p-8 text-center">
+          <p className="text-small text-fg-muted">
+            {locale === "en"
+              ? "No projects found for the selected filter."
+              : "ยังไม่มีโปรเจกต์ที่ตรงกับตัวกรองนี้"}
+          </p>
+        </Card>
+      ) : (
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {sortedAndFiltered.map((project) => {
           const title = localize(project, "title", locale);
           const summary = localize(project, "summary", locale);
+          const isMatch = activeRole ? project.roles.includes(activeRole) : false;
 
           return (
             <Card
               key={project.id}
-              className="group overflow-hidden flex flex-col justify-between transition duration-300 hover:-translate-y-1 hover:border-blue-500/50 hover:shadow-lg dark:hover:border-blue-500/40"
+              className={cn(
+                "group flex min-w-0 flex-col justify-between overflow-hidden transition-[border-color,transform] duration-(--duration-base) ease-emphasized hover:-translate-y-0.5 hover:border-primary/50",
+                isMatch && "border-primary/40"
+              )}
             >
               <div>
                 <Link
                   href={`/projects/${project.slug}`}
-                  className="block relative h-48 overflow-hidden bg-slate-100 dark:bg-slate-800/80"
+                  className="relative block h-48 overflow-hidden bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   {project.coverImageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={project.coverImageUrl}
                       alt={title}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-(--duration-slow) ease-emphasized group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-sm font-semibold text-slate-400">
+                    <div className="flex h-full items-center justify-center px-4 text-center font-display text-small font-semibold text-fg-muted">
                       {title}
                     </div>
                   )}
 
-                  {project.featured && (
-                    <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-slate-900/85 px-2.5 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur">
-                      <Sparkles className="h-3 w-3" />
-                      Featured
-                    </span>
-                  )}
+                  <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                    {isMatch && activeRoleLabel && (
+                      <Tag variant="match" size="sm">
+                        {locale === "en"
+                          ? `Matches ${activeRoleLabel}`
+                          : `ตรงกับ ${activeRoleLabel}`}
+                      </Tag>
+                    )}
+                    {project.featured && (
+                      <span className="inline-flex items-center gap-1 rounded-pill bg-surface-inverse/90 px-2.5 py-0.5 text-caption font-semibold text-fg-inverse">
+                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                        Featured
+                      </span>
+                    )}
+                  </div>
                 </Link>
 
-                <div className="p-5 space-y-3">
+                <div className="space-y-3 p-5">
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="inline-flex items-center gap-1 text-lg font-bold text-slate-900 group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400"
+                    className="inline-flex items-center gap-1 font-display text-lead font-bold text-fg transition-colors duration-(--duration-fast) group-hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     <span>{title}</span>
-                    <ArrowUpRight className="h-4 w-4 opacity-0 transition group-hover:opacity-100" />
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100"
+                      aria-hidden="true"
+                    />
                   </Link>
 
-                  <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                  <p className="line-clamp-3 text-small text-fg-muted">
                     {summary}
                   </p>
 
@@ -123,10 +175,10 @@ export function ProjectsShowcase({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80 px-5 py-3.5 text-xs font-semibold">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-3 text-caption font-semibold">
                 <Link
                   href={`/projects/${project.slug}`}
-                  className="text-blue-600 hover:text-blue-500 dark:text-blue-400"
+                  className="inline-flex min-h-11 items-center text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9"
                 >
                   {t.sections.readCaseStudy} →
                 </Link>
@@ -137,9 +189,9 @@ export function ProjectsShowcase({
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                      className="inline-flex min-h-11 items-center gap-1 text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9"
                     >
-                      <Github className="h-3.5 w-3.5" />
+                      <Github className="h-3.5 w-3.5" aria-hidden="true" />
                       {t.sections.sourceCode}
                     </a>
                   )}
@@ -148,9 +200,9 @@ export function ProjectsShowcase({
                       href={project.demoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                      className="inline-flex min-h-11 items-center gap-1 text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9"
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       {t.sections.liveDemo}
                     </a>
                   )}
@@ -160,6 +212,7 @@ export function ProjectsShowcase({
           );
         })}
       </div>
+      )}
     </div>
   );
 }

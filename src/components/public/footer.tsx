@@ -14,25 +14,23 @@ export function PublicFooter({
   const t = getDictionary(locale);
 
   return (
-    <footer className="border-t border-slate-200/80 bg-white/60 py-10 dark:border-slate-800/80 dark:bg-slate-950/60">
-      <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6">
+    <footer className="border-t border-border bg-surface py-10">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
         <div className="text-center sm:text-left">
-          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+          <p className="font-display text-small font-semibold text-fg">
             © {new Date().getFullYear()} {fullName}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {t.footer.rights}
-          </p>
+          <p className="text-caption text-fg-muted">{t.footer.rights}</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           {socialLinks.github && (
             <a
               href={socialLinks.github}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <Github className="h-4 w-4" />
             </a>
@@ -43,7 +41,7 @@ export function PublicFooter({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <Linkedin className="h-4 w-4" />
             </a>
@@ -54,7 +52,7 @@ export function PublicFooter({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="X / Twitter"
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <Twitter className="h-4 w-4" />
             </a>
@@ -65,7 +63,7 @@ export function PublicFooter({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Website"
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <Globe className="h-4 w-4" />
             </a>
@@ -74,9 +72,9 @@ export function PublicFooter({
           <Link
             href="/admin"
             title="Admin CMS"
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-border px-3 text-caption font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
-            <Lock className="h-3 w-3" />
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             {t.nav.admin}
           </Link>
         </div>

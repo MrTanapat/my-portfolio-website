@@ -34,25 +34,23 @@ export default async function PublicSiteLayout({
       ) || "Scheduled maintenance in progress.";
 
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-4 text-center space-y-4">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-500">
-          <Wrench className="h-7 w-7" />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 text-center">
+        <div className="max-w-md space-y-4 rounded-panel border border-border bg-surface p-8 shadow-raised">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-panel bg-warning-soft text-warning">
+            <Wrench className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <h1 className="font-display text-h3 font-bold text-fg">{fullName}</h1>
+          <p className="text-small text-fg-muted">{maintenanceMsg}</p>
         </div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          {fullName}
-        </h1>
-        <p className="max-w-md text-sm text-slate-600 dark:text-slate-400">
-          {maintenanceMsg}
-        </p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col bg-canvas text-fg">
       {config?.maintenanceMode && adminSession && (
-        <div className="bg-amber-500 px-4 py-1.5 text-center text-xs font-semibold text-slate-950">
-          ⚠️ โหมดปิดปรับปรุง (Maintenance Mode) กำลังเปิดอยู่ — เจ้านายมองเห็นหน้านี้เพราะล็อกอิน Admin อยู่ (
+        <div className="border-b border-warning/30 bg-warning-soft px-4 py-2 text-center text-caption font-semibold text-warning">
+          โหมดปิดปรับปรุง (Maintenance Mode) กำลังเปิดอยู่ — มองเห็นหน้านี้เพราะล็อกอิน Admin อยู่ (
           <Link href="/admin/config" className="underline">
             ไปที่หน้า Config
           </Link>
@@ -63,7 +61,7 @@ export default async function PublicSiteLayout({
       <PublicNavbar
         locale={locale}
         visibility={sectionVisibility}
-        brandName="TANAPAT"
+        brandName="Tanapat Nukool"
       />
 
       <main className="flex-1">{children}</main>

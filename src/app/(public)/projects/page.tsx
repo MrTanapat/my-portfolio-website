@@ -3,44 +3,59 @@ import { ContentStatus } from "@prisma/client";
 import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getPublicSiteContext } from "@/lib/public-data";
+import { isHiringRole } from "@/lib/hiring-lens";
 import { getDictionary } from "@/lib/i18n";
 import { ProjectsShowcase } from "@/components/public/projects-showcase";
 import { AnalyticsBeacon } from "@/components/public/analytics-beacon";
+import { SectionHeader } from "@/components/ui/primitives";
 
-export default async function AllProjectsPage() {
-  const { locale } = await getPublicSiteContext();
+export default async function AllProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>;
+}) {
+  const [{ locale }, params, projects] = await Promise.all([
+    getPublicSiteContext(),
+    searchParams,
+    prisma.project.findMany({
+      where: { status: ContentStatus.PUBLISHED },
+      orderBy: [
+        { featured: "desc" },
+        { sortOrder: "asc" },
+        { updatedAt: "desc" },
+      ],
+    }),
+  ]);
+
   const t = getDictionary(locale);
-
-  const projects = await prisma.project.findMany({
-    where: { status: ContentStatus.PUBLISHED },
-    orderBy: [
-      { featured: "desc" },
-      { sortOrder: "asc" },
-      { updatedAt: "desc" },
-    ],
-  });
+  const activeRole =
+    params.role && isHiringRole(params.role) ? params.role : null;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-10">
+    <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16">
       <AnalyticsBeacon eventType="PAGE_VIEW" path="/projects" />
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+          href={activeRole ? `/?role=${activeRole}` : "/"}
+          className="inline-flex min-h-11 items-center gap-1.5 text-small font-medium text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-10"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t.sections.backToHome}
         </Link>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          {t.sections.allProjectsTitle}
-        </h1>
-        <p className="text-slate-600 dark:text-slate-400 max-w-2xl">
-          {t.sections.projectsSubtitle}
-        </p>
+        <SectionHeader
+          as="h1"
+          eyebrow={locale === "en" ? "Portfolio" : "ผลงาน"}
+          title={t.sections.allProjectsTitle}
+          description={t.sections.projectsSubtitle}
+        />
       </div>
 
-      <ProjectsShowcase projects={projects} locale={locale} />
+      <ProjectsShowcase
+        projects={projects}
+        locale={locale}
+        activeRole={activeRole}
+      />
     </div>
   );
 }
