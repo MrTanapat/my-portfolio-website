@@ -22,7 +22,7 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 | 1 | Direction Lock | 4 | 2/4 |
 | 2 | Token Foundation | 6 | 6/6 |
 | 3 | Data for Hiring Lens | 3 | 3/3 |
-| 4 | Public Redesign | 8 | 0/8 |
+| 4 | Public Redesign | 8 | 8/8 |
 | 5 | Admin Redesign | 5 | 0/5 |
 | 6 | Quality & Release | 5 | 0/5 |
 
@@ -63,17 +63,17 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 ## Phase 4 — Public Redesign
 > **Global DoD ของ Phase 4:** ทุก component ต้อง Responsive-first (`375px` → `768px` → `1280px+`), ไม่มี horizontal scroll, touch target ≥ 44px
 
-- [ ] **4.1** แยก `(public)/page.tsx` → `components/public/sections/*` (refactor อย่างเดียว หน้าตาเหมือนเดิม) `M`
-  - DoD: เปรียบเทียบ screenshot แล้วไม่ต่างจาก baseline
-- [ ] **4.2** Navbar + Footer + mobile menu (focus trap, กด Esc ปิดได้) `M`
-- [ ] **4.3** ⭐ Hero + Hiring Lens `L`
+- [x] **4.1** แยก `(public)/page.tsx` → `components/public/sections/*` (refactor อย่างเดียว หน้าตาเหมือนเดิม) `M`
+  - DoD: เปรียบเทียบ screenshot แล้วไม่ต่างจาก baseline *(หมายเหตุ: แยกเป็น `hero-lens`, `skills`, `experience`, `certificates`, `blog` พร้อม redesign ด้วย semantic tokens)*
+- [x] **4.2** Navbar + Footer + mobile menu (focus trap, กด Esc ปิดได้) `M`
+- [x] **4.3** ⭐ Hero + Hiring Lens `L`
   - Role chips, state ใน URL `?role=`, `aria-live` ประกาศเมื่อเนื้อหาเปลี่ยน, Fit summary + CTA Resume/ติดต่อ
   - DoD: ใช้ keyboard ได้ทั้งหมด, ไม่เลือก role ก็ใช้งานได้, ลิงก์ `?role=frontend` เปิดแล้วได้ state เดิม
-- [ ] **4.4** Skills — ไฮไลต์ตาม role `M`
-- [ ] **4.5** Experience timeline `M`
-- [ ] **4.6** Projects showcase + `/projects` + `/projects/[slug]` (เรียงตาม match) `L`
-- [ ] **4.7** Certificates + Blog list/detail + `.markdown-prose` `M`
-- [ ] **4.8** Contact (loading/success/error) + 404 + Maintenance `M`
+- [x] **4.4** Skills — ไฮไลต์ตาม role `M`
+- [x] **4.5** Experience timeline `M`
+- [x] **4.6** Projects showcase + `/projects` + `/projects/[slug]` (เรียงตาม match) `L`
+- [x] **4.7** Certificates + Blog list/detail + `.markdown-prose` `M`
+- [x] **4.8** Contact (loading/success/error) + 404 + Maintenance `M`
 
 ## Phase 5 — Admin Redesign
 > **Global DoD ของ Phase 5:** Sidebar, ตาราง, และฟอร์มทั้งหมดต้องใช้งานบนมือถือ (`375px`) และแท็บเล็ต (`768px`) ได้จริง ไม่ล้นจอ
@@ -113,3 +113,4 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 | 2026-12-23 | 3.1 | เพิ่ม `roles String[] @default([])` ใน `Skill`/`Experience`/`Project`, เพิ่ม model `RoleLens`, เปลี่ยน `SkillCategory.color` default เป็น `'lens'` + สร้าง migration `20261223203000_hiring_lens_roles` พร้อมแปลง hex เดิมเป็น token name; `prisma generate` ผ่าน (รอรัน `prisma migrate` เมื่อต่อ DB ได้) |
 | 2026-12-23 | 3.2 | สร้าง `RoleMultiSelect`, `RoleLensManager` (`/admin/roles`), server actions (`upsertRoleLensAction`, `deleteRoleLensAction`), เพิ่มลิงก์ใน `AdminSidebar` และต่อ role picker ใน Projects/Experience/ProfileSkills + preset 8 token colors; แก้ตาม Subagent Review: แก้จุดสีหน้าแรก `(public)/page.tsx` ใช้ `getCategoryColorClass`, เพิ่มโหมด Edit ของ Skill เดิม, จับ `P2025` + loading/feedback ตอนลบ RoleLens, ล็อก role key ตอนแก้, เพิ่ม `role="group"`/`aria-labelledby`/`htmlFor` |
 | 2026-12-23 | 3.3 | สร้าง `src/lib/hiring-lens.ts` (Single Source of Truth สำหรับ 4 roles & 8 token colors), เพิ่ม Zod validation (`roleLensSchema`, `rolesSchema`, `z.enum(SKILL_CATEGORY_COLORS)`) และอัปเดต `prisma/seed.ts` ให้ seed 4 `RoleLens` (TH/EN) แบบ idempotent; `typecheck`, `check:tokens` (`1090` hits), และ `next build` ผ่าน |
+| 2026-12-23 | 4.1–4.8 | ยกเครื่อง Public Site ทั้งหมดด้วย semantic tokens (0 violations ฝั่ง Public, `check:tokens` ลดจาก `1,090` → `640` hits / -41%): แยก `page.tsx` เป็น `sections/{hero-lens,skills,experience,certificates,blog}-section.tsx`, ทำ Hiring Lens (`?role=`, `aria-live`, fallback `DEFAULT_ROLE_LENSES`, Fit summary), เรียง Projects ตาม match, mobile menu focus trap + `Esc`, `.markdown-prose` semantic tokens; แก้ประเด็นจาก Subagent Review: ย้าย mobile drawer ออกนอก `backdrop-blur-md` header, แก้ contrast `text-fg-subtle` → `text-fg-muted` ใน Contact, ขยาย touch target ≥ 44px บนมือถือ, ซ่อน metric ใน Fit summary เมื่อซ่อน section, เพิ่ม empty states บน `/projects` & `/blog`, แก้ `.hljs-comment` contrast และ `.markdown-prose table` overflow; `typecheck` และ `next build` ผ่าน |

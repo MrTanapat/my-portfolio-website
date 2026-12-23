@@ -12,21 +12,23 @@ export function ThemeToggle() {
     setMounted(true);
   }, []);
 
+  const isDark = mounted && resolvedTheme === "dark";
+
   return (
     <button
       type="button"
-      aria-label="Toggle theme"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white/80 text-slate-700 transition hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border bg-surface text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:h-10 sm:w-10"
     >
       {mounted ? (
-        resolvedTheme === "dark" ? (
-          <Sun className="h-4 w-4 text-amber-400" />
+        isDark ? (
+          <Sun className="h-4 w-4 text-warning" aria-hidden="true" />
         ) : (
-          <Moon className="h-4 w-4 text-slate-700" />
+          <Moon className="h-4 w-4 text-fg" aria-hidden="true" />
         )
       ) : (
-        <span className="h-4 w-4" />
+        <span className="h-4 w-4" aria-hidden="true" />
       )}
     </button>
   );

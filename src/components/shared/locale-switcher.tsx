@@ -17,31 +17,35 @@ export function LocaleSwitcher({ currentLocale }: { currentLocale: Locale }) {
 
   return (
     <div
+      role="group"
+      aria-label="Language switcher"
       className={cn(
-        "inline-flex items-center rounded-lg border border-slate-200 bg-slate-100/90 p-0.5 text-xs font-semibold dark:border-slate-800 dark:bg-slate-900",
+        "inline-flex h-11 items-center rounded-control border border-border bg-surface-muted p-0.5 text-caption font-semibold sm:h-10",
         isPending && "opacity-60"
       )}
     >
       <button
         type="button"
+        aria-pressed={currentLocale === "th"}
         onClick={() => handleSelect("th")}
         className={cn(
-          "rounded-md px-2.5 py-1 transition cursor-pointer",
+          "h-full cursor-pointer rounded-control px-2.5 transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
           currentLocale === "th"
-            ? "bg-white text-blue-600 shadow-xs dark:bg-slate-800 dark:text-blue-400"
-            : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            ? "bg-surface text-primary shadow-raised"
+            : "text-fg-muted hover:text-fg"
         )}
       >
         TH
       </button>
       <button
         type="button"
+        aria-pressed={currentLocale === "en"}
         onClick={() => handleSelect("en")}
         className={cn(
-          "rounded-md px-2.5 py-1 transition cursor-pointer",
+          "h-full cursor-pointer rounded-control px-2.5 transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
           currentLocale === "en"
-            ? "bg-white text-blue-600 shadow-xs dark:bg-slate-800 dark:text-blue-400"
-            : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            ? "bg-surface text-primary shadow-raised"
+            : "text-fg-muted hover:text-fg"
         )}
       >
         EN

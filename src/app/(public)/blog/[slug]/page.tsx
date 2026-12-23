@@ -57,7 +57,7 @@ export default async function BlogPostReaderPage({
   const contentMd = localize(rec, "contentMd", locale);
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8">
+    <article className="mx-auto max-w-3xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
       <AnalyticsBeacon
         eventType="BLOG_VIEW"
         path={`/blog/${post.slug}`}
@@ -68,9 +68,9 @@ export default async function BlogPostReaderPage({
       <div className="space-y-4">
         <Link
           href="/blog"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+          className="inline-flex min-h-11 items-center gap-1.5 text-small font-medium text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-10"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t.sections.backToBlog}
         </Link>
 
@@ -80,22 +80,22 @@ export default async function BlogPostReaderPage({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-4 text-caption text-fg-muted">
           <span className="inline-flex items-center gap-1.5">
-            <Calendar className="h-3.5 w-3.5" />
+            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
             {formatDate(post.publishedAt || post.createdAt, locale)}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" />
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             {post.readingTimeMin} {t.sections.minRead}
           </span>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+        <h1 className="font-display text-h1 font-bold tracking-tight text-fg">
           {title}
         </h1>
 
-        <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p className="max-w-(--container-content) text-lead text-fg-muted">
           {excerpt}
         </p>
 
@@ -109,7 +109,7 @@ export default async function BlogPostReaderPage({
       </div>
 
       {post.coverImageUrl && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div className="overflow-hidden rounded-panel border border-border shadow-raised">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={post.coverImageUrl}
@@ -119,7 +119,7 @@ export default async function BlogPostReaderPage({
         </div>
       )}
 
-      <Card className="p-6 sm:p-10">
+      <Card className="p-(--panel-padding) sm:p-10">
         <MarkdownRenderer content={contentMd} />
       </Card>
     </article>
