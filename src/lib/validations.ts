@@ -175,7 +175,7 @@ export const siteConfigSchema = z.object({
   maintenanceMessageEn: z.string().max(500).optional().nullable(),
   allowPasswordLogin: z.boolean().default(true),
   defaultLocale: z.enum(["th", "en"]).default("th"),
-  defaultTheme: z.enum(["light", "dark", "system"]).default("dark"),
+  defaultTheme: z.enum(["light", "dark", "system"]).default("light"),
   sectionVisibility: sectionVisibilitySchema,
   seoDefaults: seoDefaultsSchema,
   discordWebhookUrl: z.string().max(1000).optional().nullable(),

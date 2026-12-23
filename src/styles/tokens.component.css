@@ -1,0 +1,47 @@
+/*
+ * Tier 3 — Component tokens
+ * ---------------------------------------------------------------------------
+ * Sizes for shared UI in src/components/ui. Use with Tailwind arbitrary
+ * properties, e.g. `h-(--button-height-md)`, `w-(--sidebar-width)`.
+ *
+ * Density: wrap admin screens in [data-density="compact"] to tighten
+ * controls without a second set of components.
+ */
+
+:root {
+  /* Button */
+  --button-height-sm: 2rem;
+  --button-height-md: 2.5rem;
+  --button-height-lg: 2.875rem;
+  --button-padding-x: 1rem;
+
+  /* Field (input, textarea, select) */
+  --field-height: 2.75rem;
+  --field-padding-x: 0.875rem;
+
+  /* Chip (Hiring Lens role selector, tags) */
+  --chip-height: 2.25rem;
+  --chip-padding-x: 0.875rem;
+
+  /* Navigation */
+  --nav-height: 4rem;
+  --sidebar-width: 17rem;
+
+  /* Panel padding */
+  --panel-padding: 1.5rem;
+}
+
+[data-density="compact"] {
+  --button-height-sm: 1.75rem;
+  --button-height-md: 2.25rem;
+  --button-height-lg: 2.5rem;
+  --button-padding-x: 0.75rem;
+
+  --field-height: 2.25rem;
+  --field-padding-x: 0.625rem;
+
+  --chip-height: 1.875rem;
+  --chip-padding-x: 0.625rem;
+
+  --panel-padding: 1rem;
+}

@@ -218,7 +218,7 @@ model SiteConfig {
   maintenanceMessageEn   String?
   allowPasswordLogin     Boolean  @default(true)
   defaultLocale          String   @default("th")
-  defaultTheme           String   @default("dark")
+  defaultTheme           String   @default("light")
   sectionVisibility      Json
   seoDefaults            Json
   discordWebhookUrl      String?

@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
-import { Inter, IBM_Plex_Sans_Thai, JetBrains_Mono } from "next/font/google";
+import { Anuphan, Bai_Jamjuree, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { prisma } from "@/lib/prisma";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+// Body — Thai + Latin, readable at small sizes
+const anuphan = Anuphan({
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-anuphan",
   display: "swap",
 });
 
-const ibmPlexThai = IBM_Plex_Sans_Thai({
+// Display — Thai + Latin headings
+const baiJamjuree = Bai_Jamjuree({
   subsets: ["thai", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-ibm-thai",
+  weight: ["600", "700"],
+  variable: "--font-bai-jamjuree",
   display: "swap",
 });
 
@@ -75,7 +78,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  let defaultTheme = "dark";
+  let defaultTheme = "light";
   try {
     const config = await prisma.siteConfig.findUnique({
       where: { id: "default" },
@@ -92,7 +95,7 @@ export default async function RootLayout({
     <html
       lang="th"
       suppressHydrationWarning
-      className={`${inter.variable} ${ibmPlexThai.variable} ${jetbrainsMono.variable}`}
+      className={`${anuphan.variable} ${baiJamjuree.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen flex flex-col">
         <ThemeProvider defaultTheme={defaultTheme}>{children}</ThemeProvider>
