@@ -304,7 +304,7 @@ export function HeroLensSection({
                     {t.hero.projectsBuilt}
                   </p>
                 </div>
-                <div className="px-2">
+                <div className="min-w-0 px-2">
                   <p className="truncate pt-1.5 text-small font-bold text-primary">
                     {stackSummary}
                   </p>

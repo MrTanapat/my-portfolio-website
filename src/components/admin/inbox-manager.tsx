@@ -150,6 +150,7 @@ export function InboxManager({
 
                   <button
                     type="button"
+                    aria-label={`ลบข้อความจาก ${msg.name}`}
                     onClick={async () => {
                       if (!confirm(`ลบข้อความจาก "${msg.name}"?`)) return;
                       await deleteContactMessageAction(msg.id);

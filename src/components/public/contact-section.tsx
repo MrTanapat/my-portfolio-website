@@ -195,7 +195,7 @@ export function ContactSection({
                 </div>
                 <div className="min-w-0">
                   <p className="text-caption font-semibold text-fg-muted">
-                    Email
+                    {locale === "en" ? "Email" : "อีเมล"}
                   </p>
                   <a
                     href={`mailto:${email}`}
@@ -213,7 +213,7 @@ export function ContactSection({
                   </div>
                   <div className="min-w-0">
                     <p className="text-caption font-semibold text-fg-muted">
-                      Phone
+                      {locale === "en" ? "Phone" : "โทรศัพท์"}
                     </p>
                     <p className="text-small font-medium text-fg">{phone}</p>
                   </div>
@@ -227,7 +227,7 @@ export function ContactSection({
                   </div>
                   <div className="min-w-0">
                     <p className="text-caption font-semibold text-fg-muted">
-                      Location
+                      {locale === "en" ? "Location" : "ที่ตั้ง"}
                     </p>
                     <p className="text-small font-medium text-fg">{location}</p>
                   </div>
@@ -237,7 +237,7 @@ export function ContactSection({
 
             <div className="space-y-3 border-t border-border pt-5">
               <p className="text-caption font-semibold text-fg-muted">
-                Social Profiles
+                {locale === "en" ? "Social Profiles" : "ช่องทางโซเชียล"}
               </p>
               <div className="flex flex-wrap items-center gap-2.5">
                 {socialLinks.github && (

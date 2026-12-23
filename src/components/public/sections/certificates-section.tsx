@@ -49,7 +49,7 @@ export function CertificatesSection({
                   <div className="space-y-2 p-5">
                     <div className="flex items-center gap-2 text-caption font-semibold text-primary">
                       <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span className="truncate">
+                      <span className="min-w-0 truncate">
                         {cert.issuer} · {formatMonthYear(cert.issueDate, locale)}
                       </span>
                     </div>

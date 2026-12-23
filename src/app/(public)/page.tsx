@@ -123,7 +123,9 @@ export default async function HomePage({
   const location = localize(profRecord, "location", locale);
   const openToWorkText =
     localize(profRecord, "openToWorkText", locale) ||
-    "Open to Software Engineer Opportunities";
+    (locale === "en"
+      ? "Open to Software Engineer Opportunities"
+      : "เปิดรับโอกาส Software Engineer");
   const socialLinks = (profile?.socialLinks ?? {}) as Record<string, string>;
 
   const matchedProjectCount = activeRole
