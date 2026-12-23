@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { HIRING_ROLES, SKILL_CATEGORY_COLORS } from "@/lib/hiring-lens";
+
+const rolesSchema = z.array(z.enum(HIRING_ROLES)).default([]);
 
 export const loginSchema = z.object({
   email: z.string().email("รูปแบบอีเมลไม่ถูกต้อง").max(160),
@@ -51,7 +54,7 @@ export const skillCategorySchema = z.object({
   nameTh: z.string().min(1, "กรุณาระบุชื่อหมวดหมู่ (TH)").max(100),
   nameEn: z.string().min(1, "กรุณาระบุชื่อหมวดหมู่ (EN)").max(100),
   icon: z.string().max(50).default("Code"),
-  color: z.string().max(30).default("#3b82f6"),
+  color: z.enum(SKILL_CATEGORY_COLORS).default("lens"),
   sortOrder: z.coerce.number().int().default(0),
   visible: z.boolean().default(true),
 });
@@ -61,6 +64,7 @@ export const skillSchema = z.object({
   name: z.string().min(1, "กรุณาระบุชื่อทักษะ").max(100),
   level: z.coerce.number().int().min(0).max(100).default(85),
   badge: z.string().max(40).optional().nullable(),
+  roles: rolesSchema,
   sortOrder: z.coerce.number().int().default(0),
   visible: z.boolean().default(true),
 });
@@ -80,6 +84,7 @@ export const projectSchema = z.object({
   coverImageUrl: z.string().max(1000).optional().nullable(),
   galleryUrls: z.array(z.string().max(1000)).default([]),
   technologies: z.array(z.string().min(1).max(60)).default([]),
+  roles: rolesSchema,
   demoUrl: z.string().max(500).optional().nullable(),
   githubUrl: z.string().max(500).optional().nullable(),
   featured: z.boolean().default(false),
@@ -102,6 +107,7 @@ export const experienceSchema = z.object({
   endDate: z.string().optional().nullable(),
   isCurrent: z.boolean().default(false),
   technologies: z.array(z.string().min(1).max(60)).default([]),
+  roles: rolesSchema,
   companyUrl: z.string().max(500).optional().nullable(),
   sortOrder: z.coerce.number().int().default(0),
   visible: z.boolean().default(true),
@@ -183,4 +189,20 @@ export const siteConfigSchema = z.object({
   resendFromEmail: z.string().max(160).optional().nullable(),
   enableVisitorTracking: z.boolean().default(true),
   logRetentionDays: z.coerce.number().int().min(7).max(3650).default(90),
+});
+
+export const roleLensSchema = z.object({
+  role: z.enum(HIRING_ROLES, {
+    errorMap: () => ({
+      message: "role key ต้องเป็น frontend, backend, mobile หรือ fullstack",
+    }),
+  }),
+  labelTh: z.string().min(1, "กรุณาระบุชื่อ role (TH)").max(60),
+  labelEn: z.string().min(1, "กรุณาระบุชื่อ role (EN)").max(60),
+  headlineTh: z.string().min(1, "กรุณาระบุ Headline (TH)").max(220),
+  headlineEn: z.string().min(1, "กรุณาระบุ Headline (EN)").max(220),
+  summaryTh: z.string().min(1, "กรุณาระบุ Fit Summary (TH)").max(1000),
+  summaryEn: z.string().min(1, "กรุณาระบุ Fit Summary (EN)").max(1000),
+  sortOrder: z.coerce.number().int().default(0),
+  visible: z.boolean().default(true),
 });

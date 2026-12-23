@@ -9,12 +9,19 @@ import {
   upsertExperienceAction,
 } from "@/actions/admin";
 import { MarkdownSplitEditor } from "@/components/admin/markdown-split-editor";
+import { RoleMultiSelect } from "@/components/admin/role-multi-select";
+import {
+  HIRING_ROLE_LABELS,
+  isHiringRole,
+  type HiringRole,
+} from "@/lib/hiring-lens";
 import {
   Badge,
   Button,
   Card,
   Input,
   Label,
+  Tag,
   ToggleSwitch,
 } from "@/components/ui/primitives";
 import { formatMonthYear } from "@/lib/utils";
@@ -34,6 +41,7 @@ const EMPTY_EXP = {
   endDate: "",
   isCurrent: false,
   technologiesText: "",
+  roles: [] as HiringRole[],
   companyUrl: "",
   sortOrder: 0,
   visible: true,
@@ -76,6 +84,7 @@ export function ExperienceManager({
         : "",
       isCurrent: item.isCurrent,
       technologiesText: item.technologies.join(", "),
+      roles: item.roles.filter(isHiringRole),
       companyUrl: item.companyUrl || "",
       sortOrder: item.sortOrder,
       visible: item.visible,
@@ -107,6 +116,7 @@ export function ExperienceManager({
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean),
+      roles: form.roles,
       companyUrl: form.companyUrl || null,
       sortOrder: form.sortOrder,
       visible: form.visible,
@@ -348,6 +358,11 @@ export function ExperienceManager({
               </div>
             </div>
 
+            <RoleMultiSelect
+              value={form.roles}
+              onChange={(roles) => setForm({ ...form, roles })}
+            />
+
             <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
               <Button
                 type="button"
@@ -399,6 +414,15 @@ export function ExperienceManager({
                   ? "ปัจจุบัน"
                   : formatMonthYear(item.endDate, "th")}
               </p>
+              {item.roles.length > 0 && (
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {item.roles.filter(isHiringRole).map((r) => (
+                    <Tag key={r} variant="match" size="sm">
+                      {HIRING_ROLE_LABELS[r].th}
+                    </Tag>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-2">

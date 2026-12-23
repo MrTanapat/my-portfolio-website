@@ -1,5 +1,6 @@
 import { PrismaClient, ContentStatus, ExperienceType } from "@prisma/client";
 import { hash } from "@node-rs/argon2";
+import { DEFAULT_ROLE_LENSES } from "../src/lib/hiring-lens";
 
 const prisma = new PrismaClient();
 
@@ -124,14 +125,14 @@ async function main() {
         nameTh: "Frontend & Mobile",
         nameEn: "Frontend & Mobile",
         icon: "Code",
-        color: "#3b82f6",
+        color: "sky",
         sortOrder: 1,
         skills: {
           create: [
-            { name: "TypeScript / JavaScript", level: 90, badge: "Core", sortOrder: 1 },
-            { name: "React.js & Next.js", level: 88, badge: "Core", sortOrder: 2 },
-            { name: "React Native", level: 82, badge: "Core", sortOrder: 3 },
-            { name: "TailwindCSS & UI Systems", level: 90, badge: "Core", sortOrder: 4 },
+            { name: "TypeScript / JavaScript", level: 90, badge: "Core", roles: ["frontend", "backend", "mobile", "fullstack"], sortOrder: 1 },
+            { name: "React.js & Next.js", level: 88, badge: "Core", roles: ["frontend", "fullstack"], sortOrder: 2 },
+            { name: "React Native", level: 82, badge: "Core", roles: ["mobile", "fullstack"], sortOrder: 3 },
+            { name: "TailwindCSS & UI Systems", level: 90, badge: "Core", roles: ["frontend", "fullstack"], sortOrder: 4 },
           ],
         },
       },
@@ -142,14 +143,14 @@ async function main() {
         nameTh: "Backend & Database",
         nameEn: "Backend & Database",
         icon: "Database",
-        color: "#10b981",
+        color: "green",
         sortOrder: 2,
         skills: {
           create: [
-            { name: "Node.js & REST APIs", level: 85, badge: "Core", sortOrder: 1 },
-            { name: "Prisma ORM", level: 88, badge: "Core", sortOrder: 2 },
-            { name: "PostgreSQL", level: 84, badge: "Core", sortOrder: 3 },
-            { name: "Zod & Auth Security", level: 85, badge: "Advanced", sortOrder: 4 },
+            { name: "Node.js & REST APIs", level: 85, badge: "Core", roles: ["backend", "fullstack"], sortOrder: 1 },
+            { name: "Prisma ORM", level: 88, badge: "Core", roles: ["backend", "fullstack"], sortOrder: 2 },
+            { name: "PostgreSQL", level: 84, badge: "Core", roles: ["backend", "fullstack"], sortOrder: 3 },
+            { name: "Zod & Auth Security", level: 85, badge: "Advanced", roles: ["backend", "fullstack"], sortOrder: 4 },
           ],
         },
       },
@@ -160,20 +161,30 @@ async function main() {
         nameTh: "Tools, DevOps & AI Workflow",
         nameEn: "Tools, DevOps & AI Workflow",
         icon: "Zap",
-        color: "#f59e0b",
+        color: "amber",
         sortOrder: 3,
         skills: {
           create: [
-            { name: "Git, GitHub & SourceTree", level: 88, badge: "Core", sortOrder: 1 },
-            { name: "Azure DevOps & SDLC", level: 82, badge: "Core", sortOrder: 2 },
-            { name: "Docker & Vercel CI/CD", level: 80, badge: "Familiar", sortOrder: 3 },
-            { name: "AIDLC & Notion Knowledge Ops", level: 92, badge: "Specialty", sortOrder: 4 },
+            { name: "Git, GitHub & SourceTree", level: 88, badge: "Core", roles: ["frontend", "backend", "mobile", "fullstack"], sortOrder: 1 },
+            { name: "Azure DevOps & SDLC", level: 82, badge: "Core", roles: ["frontend", "backend", "mobile", "fullstack"], sortOrder: 2 },
+            { name: "Docker & Vercel CI/CD", level: 80, badge: "Familiar", roles: ["backend", "fullstack"], sortOrder: 3 },
+            { name: "AIDLC & Notion Knowledge Ops", level: 92, badge: "Specialty", roles: ["frontend", "backend", "mobile", "fullstack"], sortOrder: 4 },
           ],
         },
       },
     });
     console.log("✅ Skill categories & skills seeded");
   }
+
+  // 4.5 Hiring Lens Roles (4 starter roles, idempotent upsert)
+  for (const lens of DEFAULT_ROLE_LENSES) {
+    await prisma.roleLens.upsert({
+      where: { role: lens.role },
+      update: {},
+      create: lens,
+    });
+  }
+  console.log("✅ RoleLens seeded (4 roles)");
 
   // 5. Experience & Education (only seed if empty)
   const existingExpCount = await prisma.experience.count();
@@ -195,6 +206,7 @@ async function main() {
           startDate: new Date("2025-01-01"),
           isCurrent: true,
           technologies: ["TypeScript", "React Native", "Node.js", "Prisma", "PostgreSQL", "Azure DevOps"],
+          roles: ["mobile", "backend", "fullstack"],
           sortOrder: 1,
           visible: true,
         },
@@ -214,6 +226,7 @@ async function main() {
           isCurrent: false,
           endDate: new Date("2025-05-01"),
           technologies: ["Software Architecture", "SDLC", "Web Development", "Database Systems"],
+          roles: ["frontend", "backend", "fullstack"],
           sortOrder: 2,
           visible: true,
         },
@@ -237,6 +250,7 @@ async function main() {
       coverImageUrl: "/images/legacy/Profile.jpg",
       galleryUrls: [],
       technologies: ["Next.js", "TypeScript", "TailwindCSS", "Prisma", "PostgreSQL", "Google Drive API"],
+      roles: ["frontend", "backend", "fullstack"],
       demoUrl: "",
       githubUrl: "https://github.com/MrTanapat/my-portfolio-website",
       featured: true,
@@ -254,6 +268,7 @@ async function main() {
       coverImageUrl: "/images/legacy/projects/WeatherApp.png",
       galleryUrls: [],
       technologies: ["JavaScript", "HTML", "CSS", "OpenWeather API"],
+      roles: ["frontend"],
       demoUrl: "https://mrtanapat.github.io/weather-app/",
       githubUrl: "https://github.com/MrTanapat/weather-app.git",
       featured: true,
@@ -273,6 +288,7 @@ async function main() {
       coverImageUrl: "/images/legacy/projects/To-doList.png",
       galleryUrls: [],
       technologies: ["React", "Vite", "HTML", "CSS"],
+      roles: ["frontend", "fullstack"],
       demoUrl: "https://mrtanapat.github.io/ToDoList-App-Experiment2/",
       githubUrl: "https://github.com/MrTanapat/ToDoList-App-Experiment2",
       featured: true,
@@ -292,6 +308,7 @@ async function main() {
       coverImageUrl: "/images/legacy/projects/Mini-Ecommerce.png",
       galleryUrls: [],
       technologies: ["JavaScript", "HTML", "CSS", "GitHub Workflow"],
+      roles: ["frontend", "fullstack"],
       demoUrl: "https://mrtanapat.github.io/Mini-Ecommerce/",
       githubUrl: "https://github.com/MrTanapat/Mini-Ecommerce",
       featured: false,
