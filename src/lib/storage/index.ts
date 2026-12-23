@@ -3,6 +3,13 @@ import path from "node:path";
 import { StorageProviderType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
+import {
+  MEDIA_FOLDERS,
+  resolveMediaFolder,
+  type MediaFolder,
+} from "./folders";
+
+export { MEDIA_FOLDERS, resolveMediaFolder, type MediaFolder };
 
 export const MAX_UPLOAD_BYTES = Math.floor(4.5 * 1024 * 1024); // 4.5 MB Vercel Function limit
 
@@ -63,6 +70,21 @@ export function isGoogleDriveConfigured(): boolean {
 // ============================================================================
 let cachedAccessToken: { token: string; expiresAtMs: number } | null = null;
 let cachedFolderId: string | null = null;
+const cachedSubfolderPromises = new Map<string, Promise<string>>();
+
+function escapeDriveQueryValue(value: string): string {
+  return value.replaceAll("\\", "\\\\").replaceAll("'", "\\'");
+}
+
+async function readDriveJson<T>(res: Response): Promise<T | null> {
+  const text = await res.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+}
 
 async function getGoogleDriveAccessToken(): Promise<string> {
   if (
@@ -162,12 +184,91 @@ async function ensureDrivePortfolioFolder(accessToken: string): Promise<string> 
   return createData.id;
 }
 
+async function ensureDriveSubfolder(
+  accessToken: string,
+  parentFolderId: string,
+  folder: MediaFolder
+): Promise<string> {
+  const safeFolder = resolveMediaFolder(folder);
+  const cacheKey = `${parentFolderId}:${safeFolder}`;
+  const inFlight = cachedSubfolderPromises.get(cacheKey);
+  if (inFlight) return inFlight;
+
+  const lookupOrCreate = (async () => {
+    const escapedParent = escapeDriveQueryValue(parentFolderId);
+    const queryUrl = new URL("https://www.googleapis.com/drive/v3/files");
+    queryUrl.searchParams.set(
+      "q",
+      `mimeType='application/vnd.google-apps.folder' and name='${safeFolder}' and '${escapedParent}' in parents and trashed=false`
+    );
+    queryUrl.searchParams.set("fields", "files(id,name)");
+    queryUrl.searchParams.set("spaces", "drive");
+    queryUrl.searchParams.set("pageSize", "1");
+
+    const listRes = await fetch(queryUrl, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+
+    if (!listRes.ok) {
+      const listErr = await readDriveJson<{ error?: { message?: string } }>(listRes);
+      throw new Error(
+        `ค้นหาโฟลเดอร์ย่อย "${safeFolder}" บน Google Drive ไม่สำเร็จ: ${listErr?.error?.message || `HTTP ${listRes.status}`}`
+      );
+    }
+
+    const listData = await readDriveJson<{
+      files?: Array<{ id: string; name: string }>;
+    }>(listRes);
+    const existingId = listData?.files?.[0]?.id;
+    if (existingId) {
+      return existingId;
+    }
+
+    const createRes = await fetch(
+      "https://www.googleapis.com/drive/v3/files?fields=id",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: safeFolder,
+          mimeType: "application/vnd.google-apps.folder",
+          parents: [parentFolderId],
+        }),
+      }
+    );
+
+    const createData = await readDriveJson<{
+      id?: string;
+      error?: { message?: string };
+    }>(createRes);
+    if (!createRes.ok || !createData?.id) {
+      throw new Error(
+        `ไม่สามารถสร้างโฟลเดอร์ย่อย "${safeFolder}" บน Google Drive ได้: ${createData?.error?.message || `HTTP ${createRes.status}`}`
+      );
+    }
+
+    return createData.id;
+  })();
+
+  cachedSubfolderPromises.set(cacheKey, lookupOrCreate);
+  lookupOrCreate.catch(() => {
+    cachedSubfolderPromises.delete(cacheKey);
+  });
+
+  return lookupOrCreate;
+}
+
 export async function uploadMediaFile(params: {
   fileBuffer: Buffer;
   originalName: string;
   mimeType: string;
   altText?: string;
+  folder?: MediaFolder;
 }) {
+  const folder = resolveMediaFolder(params.folder);
   const ext = ALLOWED_MIME_TYPES[params.mimeType];
   if (!ext) {
     throw new Error(
@@ -194,46 +295,67 @@ export async function uploadMediaFile(params: {
   // 1. Google Drive 4TB Mode (Native Fetch multipart/related)
   if (isGoogleDriveConfigured()) {
     const accessToken = await getGoogleDriveAccessToken();
-    const folderId = await ensureDrivePortfolioFolder(accessToken);
+    const rootFolderId = await ensureDrivePortfolioFolder(accessToken);
 
-    const boundary = `----PortfolioDriveBoundary${Date.now().toString(16)}`;
-    const metadataPart = Buffer.from(
-      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(
+    const postToDrive = async (targetFolderId: string) => {
+      const boundary = `----PortfolioDriveBoundary${Date.now().toString(16)}`;
+      const metadataPart = Buffer.from(
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(
+          {
+            name: generatedName,
+            parents: [targetFolderId],
+          }
+        )}\r\n--${boundary}\r\nContent-Type: ${params.mimeType}\r\n\r\n`,
+        "utf-8"
+      );
+      const closingPart = Buffer.from(`\r\n--${boundary}--`, "utf-8");
+      const multipartBody = Buffer.concat([
+        metadataPart,
+        params.fileBuffer,
+        closingPart,
+      ]);
+
+      return fetch(
+        "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name",
         {
-          name: generatedName,
-          parents: [folderId],
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": `multipart/related; boundary=${boundary}`,
+            "Content-Length": String(multipartBody.byteLength),
+          },
+          body: new Uint8Array(multipartBody),
         }
-      )}\r\n--${boundary}\r\nContent-Type: ${params.mimeType}\r\n\r\n`,
-      "utf-8"
-    );
-    const closingPart = Buffer.from(`\r\n--${boundary}--`, "utf-8");
-    const multipartBody = Buffer.concat([
-      metadataPart,
-      params.fileBuffer,
-      closingPart,
-    ]);
-
-    const uploadRes = await fetch(
-      "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": `multipart/related; boundary=${boundary}`,
-          "Content-Length": String(multipartBody.byteLength),
-        },
-        body: new Uint8Array(multipartBody),
-      }
-    );
-
-    const uploadData = (await uploadRes.json()) as {
-      id?: string;
-      error?: { message?: string };
+      );
     };
 
-    if (!uploadRes.ok || !uploadData.id) {
+    const cacheKey = `${rootFolderId}:${folder}`;
+    let targetFolderId = await ensureDriveSubfolder(
+      accessToken,
+      rootFolderId,
+      folder
+    );
+    let uploadRes = await postToDrive(targetFolderId);
+
+    // If the cached subfolder was deleted/trashed externally, evict cache and retry once.
+    if (uploadRes.status === 404) {
+      cachedSubfolderPromises.delete(cacheKey);
+      targetFolderId = await ensureDriveSubfolder(
+        accessToken,
+        rootFolderId,
+        folder
+      );
+      uploadRes = await postToDrive(targetFolderId);
+    }
+
+    const uploadData = await readDriveJson<{
+      id?: string;
+      error?: { message?: string };
+    }>(uploadRes);
+
+    if (!uploadRes.ok || !uploadData?.id) {
       throw new Error(
-        `อัปโหลดขึ้น Google Drive ไม่สำเร็จ: ${uploadData.error?.message || uploadRes.status}`
+        `อัปโหลดขึ้น Google Drive ไม่สำเร็จ: ${uploadData?.error?.message || `HTTP ${uploadRes.status}`}`
       );
     }
 
@@ -260,8 +382,8 @@ export async function uploadMediaFile(params: {
   // 2. Local Disk Fallback Mode (Dev / Self-hosted)
   const now = new Date();
   const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const relativeDir = path.posix.join("uploads", yearMonth);
-  const absoluteDir = path.join(process.cwd(), "public", "uploads", yearMonth);
+  const relativeDir = path.posix.join("uploads", folder, yearMonth);
+  const absoluteDir = path.join(process.cwd(), "public", "uploads", folder, yearMonth);
 
   await mkdir(absoluteDir, { recursive: true });
   const absoluteFilePath = path.join(absoluteDir, generatedName);

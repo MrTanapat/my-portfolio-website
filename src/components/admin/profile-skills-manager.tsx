@@ -328,12 +328,14 @@ export function ProfileSkillsManager({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <MediaUploader
               label="รูปโปรไฟล์ (Avatar Image)"
+              folder="profile"
               accept="image/jpeg,image/png,image/webp"
               value={form.avatarUrl}
               onChange={(url) => setForm({ ...form, avatarUrl: url })}
             />
             <MediaUploader
               label="ไฟล์เรซูเม่ (Resume PDF หรือลิงก์)"
+              folder="resume"
               accept="application/pdf"
               value={form.resumeUrl}
               onChange={(url) => setForm({ ...form, resumeUrl: url })}

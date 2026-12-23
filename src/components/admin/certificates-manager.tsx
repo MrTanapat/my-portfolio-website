@@ -201,6 +201,7 @@ export function CertificatesManager({
 
             <MediaUploader
               label="รูปภาพใบรับรอง (Certificate Image)"
+              folder="certificates"
               accept="image/jpeg,image/png,image/webp"
               value={form.imageUrl}
               onChange={(url) => setForm({ ...form, imageUrl: url })}

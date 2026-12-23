@@ -290,6 +290,7 @@ export function ExperienceManager({
                 </div>
                 <MarkdownSplitEditor
                   label="รายละเอียดผลงาน / หน้าที่รับผิดชอบ Markdown (TH) *"
+                  folder="media"
                   rows={8}
                   value={form.descriptionMdTh}
                   onChange={(val) => setForm({ ...form, descriptionMdTh: val })}
@@ -328,6 +329,7 @@ export function ExperienceManager({
                 </div>
                 <MarkdownSplitEditor
                   label="Highlights Markdown (EN — Optional)"
+                  folder="media"
                   rows={8}
                   value={form.descriptionMdEn}
                   onChange={(val) => setForm({ ...form, descriptionMdEn: val })}

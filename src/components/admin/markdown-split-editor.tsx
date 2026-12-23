@@ -13,18 +13,21 @@ import {
 } from "lucide-react";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
 import { Label, Textarea } from "@/components/ui/primitives";
+import type { MediaFolder } from "@/lib/storage/folders";
 import { cn } from "@/lib/utils";
 
 export function MarkdownSplitEditor({
   label,
   value,
   onChange,
+  folder = "media",
   placeholder = "เขียนเนื้อหาด้วย Markdown... (ลากรูปภาพมาวางในช่องนี้เพื่ออัปโหลดเข้า Google Drive / Server ได้ทันที)",
   rows = 12,
 }: {
   label: string;
   value: string;
   onChange: (next: string) => void;
+  folder?: MediaFolder;
   placeholder?: string;
   rows?: number;
 }) {
@@ -58,6 +61,7 @@ export function MarkdownSplitEditor({
     try {
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("folder", folder);
       const res = await fetch("/api/upload", { method: "POST", body: formData });
       const json = (await res.json()) as {
         ok: boolean;

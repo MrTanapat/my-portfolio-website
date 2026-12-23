@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { uploadMediaFile } from "@/lib/storage";
+import { resolveMediaFolder, uploadMediaFile } from "@/lib/storage";
 import { logAudit } from "@/lib/logger";
 
 export async function POST(request: NextRequest) {
@@ -10,6 +10,7 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData();
     const file = formData.get("file");
     const altText = formData.get("altText");
+    const folder = resolveMediaFolder(formData.get("folder"));
 
     if (!(file instanceof File)) {
       return NextResponse.json(
@@ -26,6 +27,7 @@ export async function POST(request: NextRequest) {
       originalName: file.name,
       mimeType: file.type,
       altText: typeof altText === "string" ? altText : undefined,
+      folder,
     });
 
     await logAudit({
@@ -33,9 +35,10 @@ export async function POST(request: NextRequest) {
       action: "MEDIA_UPLOAD",
       entityType: "MediaAsset",
       entityId: asset.id,
-      summary: `อัปโหลดไฟล์ ${asset.originalName} (${asset.provider})`,
+      summary: `อัปโหลดไฟล์ ${asset.originalName} → ${folder}/ (${asset.provider})`,
       metadata: {
         provider: asset.provider,
+        folder,
         mimeType: asset.mimeType,
         sizeBytes: asset.sizeBytes,
         url: asset.url,
@@ -44,7 +47,7 @@ export async function POST(request: NextRequest) {
       userAgent,
     });
 
-    return NextResponse.json({ ok: true, asset });
+    return NextResponse.json({ ok: true, asset, folder });
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "อัปโหลดไฟล์ไม่สำเร็จ";

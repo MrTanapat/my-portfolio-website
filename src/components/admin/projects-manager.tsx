@@ -253,6 +253,7 @@ export function ProjectsManager({
 
                 <MarkdownSplitEditor
                   label="รายละเอียดเชิงลึก Case Study Markdown (TH) *"
+                  folder="projects"
                   value={form.contentMdTh}
                   onChange={(val) => setForm({ ...form, contentMdTh: val })}
                 />
@@ -281,6 +282,7 @@ export function ProjectsManager({
                 </div>
                 <MarkdownSplitEditor
                   label="Case Study Markdown (EN — Optional)"
+                  folder="projects"
                   value={form.contentMdEn}
                   onChange={(val) => setForm({ ...form, contentMdEn: val })}
                 />
@@ -289,6 +291,7 @@ export function ProjectsManager({
 
             <MediaUploader
               label="รูปปกโปรเจกต์ (Cover Image)"
+              folder="projects"
               accept="image/jpeg,image/png,image/webp,image/gif"
               value={form.coverImageUrl}
               onChange={(url) => setForm({ ...form, coverImageUrl: url })}
