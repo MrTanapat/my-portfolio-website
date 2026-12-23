@@ -141,10 +141,10 @@ export function ProjectsManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-fg">
             จัดการผลงานโปรเจกต์ (Projects & Case Studies)
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-fg-muted">
             สร้างหรืออัปเดตผลงานพร้อมเขียนเจาะลึกด้วย Markdown (Smart Fallback 2 ภาษา)
           </p>
         </div>
@@ -159,8 +159,8 @@ export function ProjectsManager({
 
       {editing && (
         <Card className="p-6 space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          <div className="flex items-center justify-between border-b border-border pb-4">
+            <h2 className="text-lg font-bold text-fg">
               {form.id ? `แก้ไขโปรเจกต์: ${form.titleTh}` : "สร้างโปรเจกต์ใหม่"}
             </h2>
             <Button
@@ -175,21 +175,21 @@ export function ProjectsManager({
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+            <div className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Language Switch Tabs */}
-            <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div className="flex items-center gap-2 border-b border-border pb-3">
               <button
                 type="button"
                 onClick={() => setLangTab("th")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                   langTab === "th"
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                    ? "bg-primary text-primary-fg"
+                    : "bg-surface-muted text-fg-muted  "
                 }`}
               >
                 🇹🇭 เนื้อหาภาษาไทย (หลัก *)
@@ -199,8 +199,8 @@ export function ProjectsManager({
                 onClick={() => setLangTab("en")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                   langTab === "en"
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                    ? "bg-primary text-primary-fg"
+                    : "bg-surface-muted text-fg-muted  "
                 }`}
               >
                 🇬🇧 English (Optional — ถ้าว่างดึงภาษาไทยอัตโนมัติ)
@@ -344,7 +344,7 @@ export function ProjectsManager({
                       status: e.target.value as "PUBLISHED" | "DRAFT",
                     })
                   }
-                  className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                  className="flex h-10 w-full rounded-control border border-border-strong bg-surface px-3 text-small text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   <option value="PUBLISHED">เผยแพร่ (PUBLISHED)</option>
                   <option value="DRAFT">ฉบับร่าง (DRAFT - ซ่อนไว้ก่อน)</option>
@@ -369,7 +369,7 @@ export function ProjectsManager({
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-4">
+            <div className="flex justify-end gap-2 border-t border-border pt-4">
               <Button
                 type="button"
                 variant="outline"
@@ -400,12 +400,12 @@ export function ProjectsManager({
                 <img
                   src={proj.coverImageUrl}
                   alt={proj.titleTh}
-                  className="h-20 w-28 shrink-0 rounded-xl object-cover border border-slate-200 dark:border-slate-800"
+                  className="h-20 w-28 shrink-0 rounded-xl object-cover border border-border"
                 />
               )}
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                  <h3 className="text-base font-bold text-fg truncate">
                     {proj.titleTh}
                   </h3>
                   <Badge
@@ -415,7 +415,7 @@ export function ProjectsManager({
                   </Badge>
                   {proj.titleEn && <Badge variant="outline">TH/EN</Badge>}
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+                <p className="text-xs text-fg-muted line-clamp-2">
                   {proj.summaryTh}
                 </p>
                 <div className="flex flex-wrap gap-1 pt-1">
@@ -427,7 +427,7 @@ export function ProjectsManager({
                   {proj.technologies.slice(0, 5).map((t) => (
                     <span
                       key={t}
-                      className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] text-slate-600 dark:text-slate-300"
+                      className="rounded-md bg-surface-muted px-2 py-0.5 text-[11px] text-fg-muted"
                     >
                       {t}
                     </span>
@@ -436,7 +436,7 @@ export function ProjectsManager({
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-3">
+            <div className="flex items-center justify-between border-t border-border pt-3">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -446,8 +446,8 @@ export function ProjectsManager({
                   }}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer ${
                     proj.featured
-                      ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                      : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                      ? "bg-warning-soft text-warning"
+                      : "bg-surface-muted text-fg-muted"
                   }`}
                 >
                   <Star
@@ -455,7 +455,7 @@ export function ProjectsManager({
                   />
                   Featured
                 </button>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-fg-muted">
                   {proj.viewCount} views
                 </span>
               </div>
@@ -464,7 +464,7 @@ export function ProjectsManager({
                 <Link
                   href={`/projects/${proj.slug}`}
                   target="_blank"
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="rounded-lg p-1.5 text-fg-muted hover:bg-surface-muted"
                   title="เปิดหน้า Case Study"
                 >
                   <ExternalLink className="h-4 w-4" />
@@ -485,7 +485,7 @@ export function ProjectsManager({
                     await deleteProjectAction(proj.id);
                     router.refresh();
                   }}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 cursor-pointer"
+                  className="rounded-lg p-1.5 text-fg-muted hover:bg-danger-soft hover:text-danger cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

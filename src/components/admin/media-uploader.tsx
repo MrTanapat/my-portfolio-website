@@ -66,7 +66,7 @@ export function MediaUploader({
       <Label>{label}</Label>
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
-          <Link2 className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+          <Link2 className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-fg-muted" />
           <Input
             value={value}
             onChange={(e) => onChange(e.target.value)}
@@ -77,7 +77,7 @@ export function MediaUploader({
             <button
               type="button"
               onClick={() => onChange("")}
-              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              className="absolute right-2.5 top-2.5 text-fg-muted hover:text-fg cursor-pointer"
               title="ล้างค่า"
             >
               <X className="h-4 w-4" />
@@ -111,7 +111,7 @@ export function MediaUploader({
         </Button>
       </div>
 
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
 
       {value && (
         <div className="flex items-center gap-3 pt-1">
@@ -120,14 +120,14 @@ export function MediaUploader({
             <img
               src={value}
               alt="Preview"
-              className="h-16 w-24 rounded-lg border border-slate-200 dark:border-slate-800 object-cover bg-slate-100 dark:bg-slate-800"
+              className="h-16 w-24 rounded-lg border border-border object-cover bg-surface-muted"
             />
           ) : null}
           <a
             href={value}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline truncate max-w-md"
+            className="inline-flex items-center gap-1 text-xs text-primary hover:underline truncate max-w-md"
           >
             <ExternalLink className="h-3.5 w-3.5 shrink-0" />
             เปิดดูไฟล์ ({value})

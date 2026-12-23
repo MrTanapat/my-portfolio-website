@@ -131,7 +131,7 @@ export function PublicNavbar({
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
             aria-hidden="true"
-            className="fixed inset-0 bg-surface-inverse/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-surface-inverse/40 backdrop-blur-xs dark:bg-canvas/70"
             onClick={closeMenu}
           />
           <div

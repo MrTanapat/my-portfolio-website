@@ -23,7 +23,7 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 | 2 | Token Foundation | 6 | 6/6 |
 | 3 | Data for Hiring Lens | 3 | 3/3 |
 | 4 | Public Redesign | 8 | 8/8 |
-| 5 | Admin Redesign | 5 | 0/5 |
+| 5 | Admin Redesign | 5 | 5/5 |
 | 6 | Quality & Release | 5 | 0/5 |
 
 ---
@@ -78,15 +78,15 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 ## Phase 5 — Admin Redesign
 > **Global DoD ของ Phase 5:** Sidebar, ตาราง, และฟอร์มทั้งหมดต้องใช้งานบนมือถือ (`375px`) และแท็บเล็ต (`768px`) ได้จริง ไม่ล้นจอ
 
-- [ ] **5.1** Admin shell: sidebar, topbar, breadcrumb, density compact `M`
-- [ ] **5.2** Login page `S`
-- [ ] **5.3** Dashboard (`admin/(dashboard)/page.tsx`) `M`
-- [ ] **5.4** Migrate managers เป็นชุด `L×2`
-  - [ ] 5.4a Profile / Skills
-  - [ ] 5.4b Projects / Experience
-  - [ ] 5.4c Blog / Certificates
-  - [ ] 5.4d Media / Inbox / Logs / Config
-- [ ] **5.5** Form patterns เหมือนกันทุกหน้า (label, error, save state "Saved") `M`
+- [x] **5.1** Admin shell: sidebar, topbar, breadcrumb, density compact `M`
+- [x] **5.2** Login page `S`
+- [x] **5.3** Dashboard (`admin/(dashboard)/page.tsx`) `M`
+- [x] **5.4** Migrate managers เป็นชุด `L×2`
+  - [x] 5.4a Profile / Skills
+  - [x] 5.4b Projects / Experience
+  - [x] 5.4c Blog / Certificates
+  - [x] 5.4d Media / Inbox / Logs / Config
+- [x] **5.5** Form patterns เหมือนกันทุกหน้า (label, error, save state "Saved") `M`
 
 ## Phase 6 — Quality & Release
 
@@ -114,3 +114,4 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 | 2026-12-23 | 3.2 | สร้าง `RoleMultiSelect`, `RoleLensManager` (`/admin/roles`), server actions (`upsertRoleLensAction`, `deleteRoleLensAction`), เพิ่มลิงก์ใน `AdminSidebar` และต่อ role picker ใน Projects/Experience/ProfileSkills + preset 8 token colors; แก้ตาม Subagent Review: แก้จุดสีหน้าแรก `(public)/page.tsx` ใช้ `getCategoryColorClass`, เพิ่มโหมด Edit ของ Skill เดิม, จับ `P2025` + loading/feedback ตอนลบ RoleLens, ล็อก role key ตอนแก้, เพิ่ม `role="group"`/`aria-labelledby`/`htmlFor` |
 | 2026-12-23 | 3.3 | สร้าง `src/lib/hiring-lens.ts` (Single Source of Truth สำหรับ 4 roles & 8 token colors), เพิ่ม Zod validation (`roleLensSchema`, `rolesSchema`, `z.enum(SKILL_CATEGORY_COLORS)`) และอัปเดต `prisma/seed.ts` ให้ seed 4 `RoleLens` (TH/EN) แบบ idempotent; `typecheck`, `check:tokens` (`1090` hits), และ `next build` ผ่าน |
 | 2026-12-23 | 4.1–4.8 | ยกเครื่อง Public Site ทั้งหมดด้วย semantic tokens (0 violations ฝั่ง Public, `check:tokens` ลดจาก `1,090` → `640` hits / -41%): แยก `page.tsx` เป็น `sections/{hero-lens,skills,experience,certificates,blog}-section.tsx`, ทำ Hiring Lens (`?role=`, `aria-live`, fallback `DEFAULT_ROLE_LENSES`, Fit summary), เรียง Projects ตาม match, mobile menu focus trap + `Esc`, `.markdown-prose` semantic tokens; แก้ประเด็นจาก Subagent Review: ย้าย mobile drawer ออกนอก `backdrop-blur-md` header, แก้ contrast `text-fg-subtle` → `text-fg-muted` ใน Contact, ขยาย touch target ≥ 44px บนมือถือ, ซ่อน metric ใน Fit summary เมื่อซ่อน section, เพิ่ม empty states บน `/projects` & `/blog`, แก้ `.hljs-comment` contrast และ `.markdown-prose table` overflow; `typecheck` และ `next build` ผ่าน |
+| 2026-12-23 | 5.1–5.5 | ยกเครื่อง Admin CMS ทั้งหมดด้วย semantic + component tokens (`check:tokens` ลดจาก `640` → `6` hits / **`tailwind-color: 0`**, เหลือแค่ `.hljs-*` hex ใน `globals.css`): Admin shell (`[data-density="compact"]`, `--sidebar-width`, mobile breadcrumb topbar, drawer focus trap + `Esc`), Login, Dashboard KPI & proportional 7-day chart, migrate ครบ 11 managers (5.4a–5.4d) โดยไม่แตะ logic; แก้ตาม Subagent Review: ลบเศษ `/60`/`/40` ใน `inbox-manager`/`logs-viewer`/`markdown-split-editor`, แก้ backdrop dark mode (`dark:bg-canvas/70`) ทั้ง Admin และ Public navbar, เพิ่ม `Tab`/`Shift+Tab` focus trap ใน Admin drawer, แก้ hover ปุ่ม Markdown toolbar, แก้ bar chart stacking > 100% และ `break-words` บน Audit Log summary; `typecheck` และ `next build` ผ่าน |

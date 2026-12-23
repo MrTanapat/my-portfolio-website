@@ -7,6 +7,7 @@ import {
   Activity,
   Award,
   Briefcase,
+  ChevronRight,
   ExternalLink,
   FileText,
   FolderKanban,
@@ -39,6 +40,8 @@ export function AdminSidebar({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const toggleBtnRef = React.useRef<HTMLButtonElement>(null);
+  const drawerRef = React.useRef<HTMLElement>(null);
 
   const navItems = [
     { href: "/admin", label: "ภาพรวม & สถิติ", icon: LayoutDashboard },
@@ -60,6 +63,53 @@ export function AdminSidebar({
     { href: "/admin/design", label: "Design System", icon: Palette },
   ];
 
+  const activeNavItem = navItems.find((item) =>
+    item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href)
+  );
+
+  const closeMobile = React.useCallback(() => {
+    setMobileOpen(false);
+    toggleBtnRef.current?.focus();
+  }, []);
+
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeMobile();
+        return;
+      }
+
+      if (e.key === "Tab" && drawerRef.current) {
+        const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeyDown);
+    drawerRef.current?.querySelector<HTMLElement>("button, a[href]")?.focus();
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileOpen, closeMobile]);
+
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/admin/login");
@@ -68,20 +118,30 @@ export function AdminSidebar({
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-4">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between px-2">
-          <div>
-            <p className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+      <div className="space-y-5">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <div className="min-w-0">
+            <p className="truncate font-display text-small font-bold tracking-tight text-fg">
               TANAPAT CMS
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Personal Admin Observatory
+            <p className="truncate text-caption text-fg-muted">
+              Admin Observatory
             </p>
           </div>
-          <ThemeToggle />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <ThemeToggle />
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              onClick={closeMobile}
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-control border border-border text-fg hover:bg-surface-muted lg:hidden"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        <div className="px-2">
+        <div className="px-1">
           <Badge variant={storageMode === "GOOGLE_DRIVE" ? "success" : "default"}>
             Storage:{" "}
             {storageMode === "GOOGLE_DRIVE"
@@ -90,7 +150,7 @@ export function AdminSidebar({
           </Badge>
         </div>
 
-        <nav className="space-y-1">
+        <nav aria-label="Admin navigation" className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active =
@@ -104,23 +164,23 @@ export function AdminSidebar({
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                  "flex min-h-10 items-center justify-between rounded-control px-3 py-2 text-small font-medium transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
                   active
-                    ? "bg-blue-600 text-white shadow-xs"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
+                    ? "bg-primary text-primary-fg shadow-raised"
+                    : "text-fg-muted hover:bg-surface-muted hover:text-fg"
                 )}
               >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {item.label}
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{item.label}</span>
                 </span>
                 {item.badge !== undefined && (
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-xs font-bold",
+                      "rounded-pill px-2 py-0.5 text-caption font-bold",
                       active
-                        ? "bg-white text-blue-700"
-                        : "bg-red-500 text-white"
+                        ? "bg-primary-fg text-primary"
+                        : "bg-danger text-fg-inverse"
                     )}
                   >
                     {item.badge}
@@ -132,31 +192,29 @@ export function AdminSidebar({
         </nav>
       </div>
 
-      <div className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-4">
+      <div className="mt-6 space-y-3 border-t border-border pt-4">
         <Link
           href="/"
           target="_blank"
-          className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="flex min-h-10 items-center justify-between rounded-control border border-border bg-surface px-3 py-2 text-caption font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           <span>เปิดดูหน้าบ้าน (Public)</span>
-          <ExternalLink className="h-3.5 w-3.5" />
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         </Link>
 
-        <div className="px-2">
-          <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+        <div className="px-1">
+          <p className="truncate text-caption font-semibold text-fg">
             {adminName}
           </p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-            {adminEmail}
-          </p>
+          <p className="truncate text-caption text-fg-muted">{adminEmail}</p>
         </div>
 
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40 cursor-pointer"
+          className="flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-caption font-medium text-danger transition-colors duration-(--duration-fast) hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
-          <LogOut className="h-4 w-4" />
+          <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
           ออกจากระบบ
         </button>
       </div>
@@ -165,38 +223,56 @@ export function AdminSidebar({
 
   return (
     <>
-      {/* Mobile Top Bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
-        <span className="text-sm font-bold text-slate-900 dark:text-white">
-          TANAPAT CMS
-        </span>
-        <div className="flex items-center gap-2">
+      {/* Mobile / Tablet Top Bar with Breadcrumb */}
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 py-2.5 backdrop-blur-md lg:hidden">
+        <div className="flex min-w-0 items-center gap-1.5 text-small">
+          <span className="shrink-0 font-display font-bold text-fg">CMS</span>
+          {activeNavItem && (
+            <>
+              <ChevronRight className="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden="true" />
+              <span className="truncate font-medium text-fg-muted">
+                {activeNavItem.label}
+              </span>
+            </>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
           <button
+            ref={toggleBtnRef}
             type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="rounded-lg p-2 text-slate-700 dark:text-slate-200"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control border border-border bg-surface text-fg hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer (rendered outside <header> so backdrop-blur doesn't clip fixed positioning) */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
+        <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/50"
-            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+            className="fixed inset-0 bg-surface-inverse/40 backdrop-blur-xs dark:bg-canvas/70"
+            onClick={closeMobile}
           />
-          <aside className="relative z-50 w-72 overflow-y-auto bg-white dark:bg-slate-900 shadow-xl">
+          <aside
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Admin navigation drawer"
+            className="relative z-10 w-full max-w-xs overflow-y-auto border-r border-border bg-surface shadow-overlay"
+          >
             {sidebarContent}
           </aside>
         </div>
       )}
 
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-68 lg:flex-col lg:overflow-y-auto border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/95">
+      <aside className="hidden overflow-y-auto border-r border-border bg-surface lg:fixed lg:inset-y-0 lg:flex lg:w-(--sidebar-width) lg:flex-col">
         {sidebarContent}
       </aside>
     </>

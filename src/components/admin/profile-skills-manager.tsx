@@ -196,22 +196,22 @@ export function ProfileSkillsManager({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-fg">
           จัดการโปรไฟล์, Resume และทักษะ (Skills)
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-fg-muted">
           รองรับข้อมูล 2 ภาษา (TH / EN) พร้อมอัปโหลดรูปโปรไฟล์และไฟล์ PDF Resume เข้า Google Drive 4TB หรือ Server
         </p>
       </div>
 
       {feedback && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+        <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success-soft px-4 py-3 text-sm text-success">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           {feedback}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+        <div className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
@@ -219,8 +219,8 @@ export function ProfileSkillsManager({
       {/* Profile Form */}
       <form onSubmit={handleSaveProfile} className="space-y-6">
         <Card className="p-6 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+            <h2 className="text-lg font-semibold text-fg">
               ข้อมูลส่วนตัว & ป้ายสถานะรับงาน
             </h2>
             <ToggleSwitch
@@ -444,7 +444,7 @@ export function ProfileSkillsManager({
 
       {/* Skills & Categories Management */}
       <Card className="p-6 space-y-6">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+        <h2 className="text-lg font-semibold text-fg">
           จัดการหมวดหมู่ทักษะ & รายการ Tech Stack
         </h2>
 
@@ -452,9 +452,9 @@ export function ProfileSkillsManager({
           {/* Create Category */}
           <form
             onSubmit={handleSaveCategory}
-            className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3"
+            className="rounded-xl border border-border p-4 space-y-3"
           >
-            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <p className="text-sm font-semibold text-fg">
               {catForm.id ? "แก้ไขหมวดหมู่ทักษะ" : "+ เพิ่มหมวดหมู่ทักษะใหม่"}
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -550,9 +550,9 @@ export function ProfileSkillsManager({
           {/* Create / Edit Skill */}
           <form
             onSubmit={handleSaveSkill}
-            className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3"
+            className="rounded-xl border border-border p-4 space-y-3"
           >
-            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <p className="text-sm font-semibold text-fg">
               {skillForm.id ? `แก้ไขทักษะ: ${skillForm.name}` : "+ เพิ่มทักษะในหมวดหมู่"}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -563,7 +563,7 @@ export function ProfileSkillsManager({
                   onChange={(e) =>
                     setSkillForm({ ...skillForm, categoryId: e.target.value })
                   }
-                  className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                  className="flex h-10 w-full rounded-control border border-border-strong bg-surface px-3 text-small text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   <option value="">-- เลือกหมวดหมู่ --</option>
                   {initialCategories.map((c) => (
@@ -637,7 +637,7 @@ export function ProfileSkillsManager({
           {initialCategories.map((cat) => (
             <div
               key={cat.id}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3"
+              className="rounded-xl border border-border p-4 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -645,7 +645,7 @@ export function ProfileSkillsManager({
                     className={`h-3 w-3 shrink-0 rounded-pill ${getCategoryColorClass(cat.color)}`}
                     aria-hidden="true"
                   />
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-bold text-fg">
                     {cat.nameTh}
                   </h3>
                 </div>
@@ -662,7 +662,7 @@ export function ProfileSkillsManager({
                         sortOrder: cat.sortOrder,
                       })
                     }
-                    className="text-xs text-blue-600 dark:text-blue-400 hover:underline px-1 cursor-pointer"
+                    className="text-xs text-primary hover:underline px-1 cursor-pointer"
                   >
                     แก้
                   </button>
@@ -674,7 +674,7 @@ export function ProfileSkillsManager({
                       await deleteSkillCategoryAction(cat.id);
                       router.refresh();
                     }}
-                    className="text-slate-400 hover:text-red-500 p-1 cursor-pointer"
+                    className="text-fg-muted hover:text-danger p-1 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -685,10 +685,10 @@ export function ProfileSkillsManager({
                 {cat.skills.map((sk) => (
                   <div
                     key={sk.id}
-                    className="flex items-center justify-between rounded-lg bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 text-xs"
+                    className="flex items-center justify-between rounded-lg bg-surface-muted px-2.5 py-1.5 text-xs"
                   >
                     <div className="min-w-0 space-y-1">
-                      <span className="font-medium text-slate-800 dark:text-slate-200">
+                      <span className="font-medium text-fg">
                         {sk.name}
                       </span>
                       {sk.roles.length > 0 && (
@@ -726,7 +726,7 @@ export function ProfileSkillsManager({
                           await deleteSkillAction(sk.id);
                           router.refresh();
                         }}
-                        className="text-slate-400 hover:text-red-500 cursor-pointer"
+                        className="text-fg-muted hover:text-danger cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -734,7 +734,7 @@ export function ProfileSkillsManager({
                   </div>
                 ))}
                 {cat.skills.length === 0 && (
-                  <p className="text-xs text-slate-400 italic">ยังไม่มีทักษะ</p>
+                  <p className="text-xs text-fg-muted italic">ยังไม่มีทักษะ</p>
                 )}
               </div>
             </div>

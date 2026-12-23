@@ -112,10 +112,10 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-fg">
             บทความ & บันทึกนักพัฒนา (Blog / Dev Notes)
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-fg-muted">
             เขียนสรุปความรู้ด้วย Markdown (ก๊อปปี้จาก Notion มาวางได้ทันที) พร้อมคำนวณเวลาอ่านอัตโนมัติ
           </p>
         </div>
@@ -129,8 +129,8 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
 
       {editing && (
         <Card className="p-6 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <h2 className="text-lg font-bold text-fg">
               {form.id ? `แก้ไขบทความ: ${form.titleTh}` : "เขียนบทความใหม่"}
             </h2>
             <Button
@@ -145,20 +145,20 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+            <div className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+            <div className="flex items-center gap-2 border-b border-border pb-2">
               <button
                 type="button"
                 onClick={() => setLangTab("th")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                   langTab === "th"
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                    ? "bg-primary text-primary-fg"
+                    : "bg-surface-muted text-fg-muted  "
                 }`}
               >
                 🇹🇭 เนื้อหาภาษาไทย (หลัก *)
@@ -168,8 +168,8 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                 onClick={() => setLangTab("en")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                   langTab === "en"
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                    ? "bg-primary text-primary-fg"
+                    : "bg-surface-muted text-fg-muted  "
                 }`}
               >
                 🇬🇧 English (Optional)
@@ -287,7 +287,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                       status: e.target.value as "PUBLISHED" | "DRAFT",
                     })
                   }
-                  className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                  className="flex h-10 w-full rounded-control border border-border-strong bg-surface px-3 text-small text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   <option value="PUBLISHED">เผยแพร่ (PUBLISHED)</option>
                   <option value="DRAFT">ฉบับร่าง (DRAFT)</option>
@@ -302,7 +302,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-3 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
@@ -336,12 +336,12 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                 >
                   {post.status}
                 </Badge>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                <h3 className="text-base font-bold text-fg truncate">
                   {post.titleTh}
                 </h3>
                 {post.titleEn && <Badge variant="outline">TH/EN</Badge>}
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-fg-muted">
                 /blog/{post.slug} · {post.readingTimeMin} นาที ·{" "}
                 {post.viewCount} views · อัปเดต {formatDate(post.updatedAt)}
               </p>
@@ -351,7 +351,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
               <Link
                 href={`/blog/${post.slug}`}
                 target="_blank"
-                className="p-1.5 text-slate-500 hover:text-blue-600"
+                className="p-1.5 text-fg-muted hover:text-primary"
               >
                 <ExternalLink className="h-4 w-4" />
               </Link>
@@ -371,7 +371,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
                   await deleteBlogPostAction(post.id);
                   router.refresh();
                 }}
-                className="p-1.5 text-slate-400 hover:text-red-500 cursor-pointer"
+                className="p-1.5 text-fg-muted hover:text-danger cursor-pointer"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
