@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Palette,
   Settings,
   UserCircle,
   X,
@@ -54,6 +55,7 @@ export function AdminSidebar({
     { href: "/admin/media", label: "คลังไฟล์อัปโหลด", icon: HardDrive },
     { href: "/admin/logs", label: "ระบบ Logs ทั้งหมด", icon: Activity },
     { href: "/admin/config", label: "ตั้งค่าเว็บ (Config)", icon: Settings },
+    { href: "/admin/design", label: "Design System", icon: Palette },
   ];
 
   const handleLogout = async () => {
@@ -185,14 +187,14 @@ export function AdminSidebar({
             className="fixed inset-0 bg-black/50"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-50 w-72 bg-white dark:bg-slate-900 shadow-xl">
+          <aside className="relative z-50 w-72 overflow-y-auto bg-white dark:bg-slate-900 shadow-xl">
             {sidebarContent}
           </aside>
         </div>
       )}
 
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-68 lg:flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/95">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-68 lg:flex-col lg:overflow-y-auto border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/95">
         {sidebarContent}
       </aside>
     </>
