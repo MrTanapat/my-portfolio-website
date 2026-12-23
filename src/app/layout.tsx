@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Anuphan, Bai_Jamjuree, JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { prisma } from "@/lib/prisma";
 import "./globals.css";
@@ -99,6 +100,7 @@ export default async function RootLayout({
     >
       <body className="min-h-screen flex flex-col">
         <ThemeProvider defaultTheme={defaultTheme}>{children}</ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
