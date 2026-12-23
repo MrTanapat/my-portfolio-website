@@ -26,7 +26,7 @@
   /* Text */
   --fg: var(--palette-ink-900);
   --fg-muted: var(--palette-ink-500);
-  --fg-subtle: var(--palette-ink-400);
+  --fg-subtle: var(--palette-ink-500);
   --fg-inverse: var(--palette-white);
 
   /* Lines */

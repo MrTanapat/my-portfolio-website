@@ -457,7 +457,7 @@ export function ProfileSkillsManager({
             <p className="text-sm font-semibold text-fg">
               {catForm.id ? "แก้ไขหมวดหมู่ทักษะ" : "+ เพิ่มหมวดหมู่ทักษะใหม่"}
             </p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label>ชื่อหมวด (TH) *</Label>
                 <Input

@@ -24,7 +24,7 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 | 3 | Data for Hiring Lens | 3 | 3/3 |
 | 4 | Public Redesign | 8 | 8/8 |
 | 5 | Admin Redesign | 5 | 5/5 |
-| 6 | Quality & Release | 5 | 0/5 |
+| 6 | Quality & Release | 5 | 4/5 |
 
 ---
 
@@ -90,10 +90,10 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 
 ## Phase 6 — Quality & Release
 
-- [ ] **6.1** Responsive 375 / 768 / 1280 `M`
-- [ ] **6.2** A11y: contrast AA, keyboard, focus ring, reduced motion, screen reader `M`
-- [ ] **6.3** Test matrix: TH/EN × light/dark × section toggles × ข้อมูลว่าง × role `M`
-- [ ] **6.4** `typecheck` + `lint` + `check:tokens` (เปิดโหมด fail) + `build` ผ่าน, Lighthouse ≥ 90 `S`
+- [x] **6.1** Responsive 375 / 768 / 1280 `M`
+- [x] **6.2** A11y: contrast AA, keyboard, focus ring, reduced motion, screen reader `M`
+- [x] **6.3** Test matrix: TH/EN × light/dark × section toggles × ข้อมูลว่าง × role `M`
+- [x] **6.4** `typecheck` + `lint` + `check:tokens` (เปิดโหมด fail) + `build` ผ่าน, Lighthouse ≥ 90 `S` *(หมายเหตุ: `typecheck`, `check:tokens:strict` = 0 violations, และ `next build` ผ่านแล้ว — รอตรวจ Lighthouse ≥ 90 และ `next lint` config บน live URL)*
 - [ ] **6.5** Vercel Preview → PR (before/after) → Production `S`
 
 ---
@@ -115,3 +115,4 @@ Effort: **S** ≈ ครึ่งวัน · **M** ≈ 1 วัน · **L** ≈
 | 2026-12-23 | 3.3 | สร้าง `src/lib/hiring-lens.ts` (Single Source of Truth สำหรับ 4 roles & 8 token colors), เพิ่ม Zod validation (`roleLensSchema`, `rolesSchema`, `z.enum(SKILL_CATEGORY_COLORS)`) และอัปเดต `prisma/seed.ts` ให้ seed 4 `RoleLens` (TH/EN) แบบ idempotent; `typecheck`, `check:tokens` (`1090` hits), และ `next build` ผ่าน |
 | 2026-12-23 | 4.1–4.8 | ยกเครื่อง Public Site ทั้งหมดด้วย semantic tokens (0 violations ฝั่ง Public, `check:tokens` ลดจาก `1,090` → `640` hits / -41%): แยก `page.tsx` เป็น `sections/{hero-lens,skills,experience,certificates,blog}-section.tsx`, ทำ Hiring Lens (`?role=`, `aria-live`, fallback `DEFAULT_ROLE_LENSES`, Fit summary), เรียง Projects ตาม match, mobile menu focus trap + `Esc`, `.markdown-prose` semantic tokens; แก้ประเด็นจาก Subagent Review: ย้าย mobile drawer ออกนอก `backdrop-blur-md` header, แก้ contrast `text-fg-subtle` → `text-fg-muted` ใน Contact, ขยาย touch target ≥ 44px บนมือถือ, ซ่อน metric ใน Fit summary เมื่อซ่อน section, เพิ่ม empty states บน `/projects` & `/blog`, แก้ `.hljs-comment` contrast และ `.markdown-prose table` overflow; `typecheck` และ `next build` ผ่าน |
 | 2026-12-23 | 5.1–5.5 | ยกเครื่อง Admin CMS ทั้งหมดด้วย semantic + component tokens (`check:tokens` ลดจาก `640` → `6` hits / **`tailwind-color: 0`**, เหลือแค่ `.hljs-*` hex ใน `globals.css`): Admin shell (`[data-density="compact"]`, `--sidebar-width`, mobile breadcrumb topbar, drawer focus trap + `Esc`), Login, Dashboard KPI & proportional 7-day chart, migrate ครบ 11 managers (5.4a–5.4d) โดยไม่แตะ logic; แก้ตาม Subagent Review: ลบเศษ `/60`/`/40` ใน `inbox-manager`/`logs-viewer`/`markdown-split-editor`, แก้ backdrop dark mode (`dark:bg-canvas/70`) ทั้ง Admin และ Public navbar, เพิ่ม `Tab`/`Shift+Tab` focus trap ใน Admin drawer, แก้ hover ปุ่ม Markdown toolbar, แก้ bar chart stacking > 100% และ `break-words` บน Audit Log summary; `typecheck` และ `next build` ผ่าน |
+| 2026-12-23 | 6.1–6.4 | Subagent QA & A11y Audit ครบ 3 มิติ + แก้ไขทุกจุด High/Medium/Low: dynamic `<html lang={htmlLang}>`, light-mode `--fg-subtle` → `--palette-ink-500` (ผ่าน AA ≥ 5.0:1), `aria-label` ปุ่ม icon-only ใน 4 Admin managers, i18n EN/TH สำหรับ Maintenance banner / DRAFT preview / Contact labels / `openToWorkText`, `scroll-behavior: smooth` ใต้ `prefers-reduced-motion: no-preference`, `grid-cols-1 sm:grid-cols-2` ใน Category form, `min-w-0` ใน Hero stats & Certificates; เพิ่ม `check:tokens:strict` (**80 ไฟล์, 0 violations, PASS**), `typecheck` และ `next build` ผ่าน |

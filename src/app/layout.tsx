@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Anuphan, Bai_Jamjuree, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { LOCALE_COOKIE_NAME } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 import "./globals.css";
 
@@ -79,21 +81,36 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   let defaultTheme = "light";
+  let defaultLocale = "th";
   try {
     const config = await prisma.siteConfig.findUnique({
       where: { id: "default" },
-      select: { defaultTheme: true },
+      select: { defaultTheme: true, defaultLocale: true },
     });
     if (config?.defaultTheme) {
       defaultTheme = config.defaultTheme;
+    }
+    if (config?.defaultLocale === "en" || config?.defaultLocale === "th") {
+      defaultLocale = config.defaultLocale;
     }
   } catch {
     // Fallback if DB is not yet migrated during build
   }
 
+  let htmlLang = defaultLocale;
+  try {
+    const cookieStore = await cookies();
+    const cookieLocale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
+    if (cookieLocale === "en" || cookieLocale === "th") {
+      htmlLang = cookieLocale;
+    }
+  } catch {
+    // Fallback during static generation
+  }
+
   return (
     <html
-      lang="th"
+      lang={htmlLang}
       suppressHydrationWarning
       className={`${anuphan.variable} ${baiJamjuree.variable} ${jetbrainsMono.variable}`}
     >

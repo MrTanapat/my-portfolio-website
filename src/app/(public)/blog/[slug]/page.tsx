@@ -76,7 +76,11 @@ export default async function BlogPostReaderPage({
 
         {post.status === ContentStatus.DRAFT && (
           <div>
-            <Badge variant="warning">DRAFT PREVIEW (เฉพาะ Admin ที่มองเห็น)</Badge>
+            <Badge variant="warning">
+              {locale === "en"
+                ? "DRAFT PREVIEW (Admin only)"
+                : "DRAFT PREVIEW (เฉพาะ Admin ที่มองเห็น)"}
+            </Badge>
           </div>
         )}
 

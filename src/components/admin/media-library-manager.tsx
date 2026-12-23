@@ -201,6 +201,7 @@ export function MediaLibraryManager({
 
                     <button
                       type="button"
+                      aria-label={`ลบไฟล์ ${asset.originalName}`}
                       onClick={async () => {
                         if (!confirm(`ลบไฟล์ "${asset.originalName}" ถาวร?`))
                           return;

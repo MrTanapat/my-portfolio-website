@@ -285,6 +285,7 @@ export function CertificatesManager({
                     href={cert.credentialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`ตรวจสอบใบรับรอง ${cert.titleTh}`}
                     className="p-1.5 text-fg-muted hover:text-primary"
                   >
                     <ExternalLink className="h-4 w-4" />
@@ -301,6 +302,7 @@ export function CertificatesManager({
                 </Button>
                 <button
                   type="button"
+                  aria-label={`ลบใบรับรอง ${cert.titleTh}`}
                   onClick={async () => {
                     if (!confirm(`ลบใบรับรอง "${cert.titleTh}"?`)) return;
                     await deleteCertificateAction(cert.id);

@@ -351,6 +351,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
               <Link
                 href={`/blog/${post.slug}`}
                 target="_blank"
+                aria-label={`เปิดดูบทความ ${post.titleTh}`}
                 className="p-1.5 text-fg-muted hover:text-primary"
               >
                 <ExternalLink className="h-4 w-4" />
@@ -366,6 +367,7 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
               </Button>
               <button
                 type="button"
+                aria-label={`ลบบทความ ${post.titleTh}`}
                 onClick={async () => {
                   if (!confirm(`ลบบทความ "${post.titleTh}"?`)) return;
                   await deleteBlogPostAction(post.id);
