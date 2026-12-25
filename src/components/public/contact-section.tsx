@@ -86,14 +86,14 @@ export function ContactSection({
 
   return (
     <section id="contact" className="bg-surface py-(--spacing-section)">
-      <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+      <div className="mx-auto max-w-6xl space-y-12 px-4 sm:space-y-14 sm:px-6">
         <SectionHeader
           eyebrow={locale === "en" ? "Get in touch" : "ติดต่อ"}
           title={t.sections.contactTitle}
           description={t.sections.contactSubtitle}
         />
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
           <Card className="bg-canvas p-(--panel-padding) sm:p-8 lg:col-span-3">
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Hidden Honeypot field for bot filtering */}

@@ -1,11 +1,7 @@
 import type { Skill, SkillCategory } from "@prisma/client";
-import {
-  getCategoryColorClass,
-  HIRING_ROLE_LABELS,
-  type HiringRole,
-} from "@/lib/hiring-lens";
+import { HIRING_ROLE_LABELS, type HiringRole } from "@/lib/hiring-lens";
 import { getDictionary, localize, type Locale } from "@/lib/i18n";
-import { Badge, Card, SectionHeader, Tag } from "@/components/ui/primitives";
+import { Card, SectionHeader, Tag } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
 type CategoryWithSkills = SkillCategory & { skills: Skill[] };
@@ -26,8 +22,11 @@ export function SkillsSection({
     : null;
 
   return (
-    <section id="skills" className="border-b border-border py-(--spacing-section)">
-      <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+    <section
+      id="skills"
+      className="border-b border-border bg-canvas py-(--spacing-section)"
+    >
+      <div className="mx-auto max-w-6xl space-y-12 px-4 sm:space-y-14 sm:px-6">
         <SectionHeader
           eyebrow={locale === "en" ? "Capabilities" : "ทักษะ"}
           title={t.sections.skillsTitle}
@@ -43,7 +42,7 @@ export function SkillsSection({
           }
         />
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {categories.map((cat) => {
             const catName = localize(
               cat as unknown as Record<string, unknown>,
@@ -52,13 +51,10 @@ export function SkillsSection({
             );
 
             return (
-              <Card key={cat.id} className="min-w-0 space-y-5 p-(--panel-padding)">
-                <div className="flex items-center gap-3">
+              <Card key={cat.id} className="min-w-0 space-y-5 p-6">
+                <div className="flex items-center gap-2.5">
                   <span
-                    className={cn(
-                      "h-3.5 w-3.5 shrink-0 rounded-pill",
-                      getCategoryColorClass(cat.color)
-                    )}
+                    className="h-2.5 w-2.5 shrink-0 rounded-pill bg-primary/70"
                     aria-hidden="true"
                   />
                   <h3 className="font-display text-lead font-semibold text-fg">
@@ -66,38 +62,31 @@ export function SkillsSection({
                   </h3>
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="flex flex-wrap gap-2">
                   {cat.skills.map((skill) => {
                     const isMatch = activeRole
                       ? skill.roles.includes(activeRole)
                       : false;
 
                     return (
-                      <div
+                      <span
                         key={skill.id}
                         className={cn(
-                          "flex flex-wrap items-center justify-between gap-2 rounded-control border px-3.5 py-2.5 transition-colors duration-(--duration-fast)",
+                          "inline-flex items-center gap-1.5 rounded-pill border px-3 py-1.5 text-small font-medium transition-colors duration-(--duration-fast)",
                           isMatch
                             ? "border-border-strong bg-match-soft text-fg"
                             : activeRole
-                              ? "border-transparent bg-surface-muted/70 text-fg-muted"
-                              : "border-transparent bg-surface-muted text-fg"
+                              ? "border-border bg-surface-muted/60 text-fg-muted"
+                              : "border-border bg-surface-muted text-fg"
                         )}
                       >
-                        <span className="min-w-0 text-small font-medium">
-                          {skill.name}
-                        </span>
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          {isMatch && activeRoleLabel && (
-                            <Tag variant="match" size="sm">
-                              {locale === "en" ? "Match" : "ตรง"}
-                            </Tag>
-                          )}
-                          {skill.badge && (
-                            <Badge variant="outline">{skill.badge}</Badge>
-                          )}
-                        </div>
-                      </div>
+                        <span>{skill.name}</span>
+                        {isMatch && activeRoleLabel && (
+                          <span className="rounded-pill bg-match px-1.5 py-0.5 text-caption font-semibold leading-none text-match-fg">
+                            {locale === "en" ? "Match" : "ตรง"}
+                          </span>
+                        )}
+                      </span>
                     );
                   })}
                 </div>

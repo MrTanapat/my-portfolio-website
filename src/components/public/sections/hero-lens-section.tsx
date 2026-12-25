@@ -6,7 +6,6 @@ import { ArrowRight, CheckCircle2, MapPin } from "lucide-react";
 import { type HiringRole } from "@/lib/hiring-lens";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { ResumeDownloadButton } from "@/components/public/analytics-beacon";
-import { Card } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
 export interface RoleLensItem {
@@ -26,14 +25,11 @@ export function HeroLensSection({
   fullName,
   defaultHeadline,
   defaultSubheadline,
-  bio,
   location,
-  avatarUrl,
   resumeUrl,
   openToWork,
   openToWorkText,
   yearsExperience,
-  focusStack,
   projectCount,
   matchedProjectCount,
   matchedSkillCount,
@@ -47,14 +43,14 @@ export function HeroLensSection({
   fullName: string;
   defaultHeadline: string;
   defaultSubheadline: string;
-  bio: string;
+  bio?: string;
   location: string;
   avatarUrl?: string | null;
   resumeUrl?: string | null;
   openToWork: boolean;
   openToWorkText: string;
   yearsExperience?: string | null;
-  focusStack: string[];
+  focusStack?: string[];
   projectCount: number;
   matchedProjectCount: number;
   matchedSkillCount: number;
@@ -64,7 +60,62 @@ export function HeroLensSection({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = React.useTransition();
+  const sectionRef = React.useRef<HTMLElement>(null);
   const t = getDictionary(locale);
+
+  React.useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reducedMotion) return;
+
+    let rafId = 0;
+    let targetX = el.clientWidth * 0.5;
+    let targetY = el.clientHeight * 0.35;
+    let currentX = targetX;
+    let currentY = targetY;
+
+    const animate = () => {
+      currentX += (targetX - currentX) * 0.12;
+      currentY += (targetY - currentY) * 0.12;
+      el.style.setProperty("--mx", `${currentX}px`);
+      el.style.setProperty("--my", `${currentY}px`);
+
+      if (
+        Math.abs(targetX - currentX) > 0.5 ||
+        Math.abs(targetY - currentY) > 0.5
+      ) {
+        rafId = window.requestAnimationFrame(animate);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const rect = el.getBoundingClientRect();
+      targetX = e.clientX - rect.left;
+      targetY = e.clientY - rect.top;
+      if (!rafId) rafId = window.requestAnimationFrame(animate);
+    };
+
+    const handlePointerLeave = () => {
+      targetX = el.clientWidth * 0.5;
+      targetY = el.clientHeight * 0.35;
+      if (!rafId) rafId = window.requestAnimationFrame(animate);
+    };
+
+    el.addEventListener("pointermove", handlePointerMove, { passive: true });
+    el.addEventListener("pointerleave", handlePointerLeave, { passive: true });
+    return () => {
+      el.removeEventListener("pointermove", handlePointerMove);
+      el.removeEventListener("pointerleave", handlePointerLeave);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const activeLens = activeRole
     ? roleLenses.find((l) => l.role === activeRole) ?? null
@@ -81,17 +132,6 @@ export function HeroLensSection({
       ? activeLens.summaryEn
       : activeLens.summaryTh
     : defaultSubheadline;
-
-  const activeLabel = activeLens
-    ? locale === "en"
-      ? activeLens.labelEn
-      : activeLens.labelTh
-    : null;
-
-  const stackSummary =
-    focusStack.length >= 2
-      ? `${focusStack[0]} · ${focusStack[1]}`
-      : focusStack[0] || "—";
 
   const handleSelectRole = (role: HiringRole) => {
     const nextUrl = activeRole === role ? "/" : `/?role=${role}`;
@@ -115,211 +155,188 @@ export function HeroLensSection({
 
   return (
     <section
+      ref={sectionRef}
       id="about"
-      className="border-b border-border bg-surface py-12 sm:py-16 lg:py-20"
+      className="hero-interactive relative overflow-hidden border-b border-border bg-surface py-24 sm:py-32 lg:py-36"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column: Hiring Lens + Value Prop */}
-          <div className="min-w-0 space-y-6 lg:col-span-7">
-            {openToWork && (
-              <div className="inline-flex max-w-full items-center gap-2 rounded-pill border border-success/25 bg-success-soft px-3.5 py-1.5 text-caption font-semibold text-success">
-                <span className="h-2 w-2 shrink-0 rounded-pill bg-success" aria-hidden="true" />
-                <span className="truncate">{openToWorkText}</span>
-              </div>
-            )}
+      {/* Interactive Mouse-Following Background Layers */}
+      <div
+        aria-hidden="true"
+        className="hero-dot-grid-base pointer-events-none absolute inset-0"
+      />
+      <div
+        aria-hidden="true"
+        className="hero-dot-grid pointer-events-none absolute inset-0"
+      />
+      <div
+        aria-hidden="true"
+        className="hero-spotlight pointer-events-none absolute inset-0"
+      />
 
-            {/* Signature Element: Hiring Lens Role Selector */}
-            <div className="space-y-2.5">
-              <p id="hiring-lens-label" className="text-small font-semibold text-fg-muted">
-                {lensPrompt}
+      <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
+        <div className="flex flex-col items-center space-y-8">
+          {openToWork && (
+            <div className="inline-flex max-w-full items-center gap-2 rounded-pill border border-success/25 bg-success-soft px-3.5 py-1.5 text-caption font-semibold text-success">
+              <span
+                className="h-2 w-2 shrink-0 rounded-pill bg-success"
+                aria-hidden="true"
+              />
+              <span className="truncate">{openToWorkText}</span>
+            </div>
+          )}
+
+          {/* Dynamic Headline & Summary (announced via aria-live) */}
+          <div aria-live="polite" aria-atomic="true" className="space-y-3">
+            <p className="text-caption font-semibold uppercase tracking-wider text-primary">
+              {fullName}
+            </p>
+            <h1 className="font-display text-display font-bold tracking-tight text-fg">
+              {displayedHeadline}
+            </h1>
+            {displayedSummary && (
+              <p className="mx-auto line-clamp-2 max-w-[48ch] pt-1 text-body leading-relaxed text-fg-muted">
+                {displayedSummary}
               </p>
-              <div
-                role="group"
-                aria-labelledby="hiring-lens-label"
+            )}
+          </div>
+
+          {/* Hiring Lens Role Selector (compact, accessible label) */}
+          <div className="flex flex-col items-center gap-3">
+            <p id="hiring-lens-label" className="sr-only">
+              {lensPrompt}
+            </p>
+            <div
+              role="group"
+              aria-labelledby="hiring-lens-label"
+              className={cn(
+                "flex flex-wrap items-center justify-center gap-2 transition-opacity duration-(--duration-fast)",
+                isPending && "opacity-70"
+              )}
+            >
+              <button
+                type="button"
+                aria-pressed={activeRole === null}
+                onClick={handleClearRole}
                 className={cn(
-                  "flex flex-wrap gap-2 transition-opacity duration-(--duration-fast)",
-                  isPending && "opacity-70"
+                  "inline-flex min-h-11 cursor-pointer items-center rounded-pill border px-4 text-small font-medium transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-(--chip-height) sm:px-(--chip-padding-x)",
+                  activeRole === null
+                    ? "border-primary bg-primary-soft text-primary-soft-fg"
+                    : "border-border-strong bg-surface/80 text-fg-muted hover:bg-surface-muted hover:text-fg"
                 )}
               >
-                <button
-                  type="button"
-                  aria-pressed={activeRole === null}
-                  onClick={handleClearRole}
-                  className={cn(
-                    "inline-flex min-h-11 cursor-pointer items-center rounded-pill border px-4 text-small font-medium transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-(--chip-height) sm:px-(--chip-padding-x)",
-                    activeRole === null
-                      ? "border-primary bg-primary-soft text-primary-soft-fg"
-                      : "border-border-strong bg-surface text-fg-muted hover:bg-surface-muted hover:text-fg"
-                  )}
-                >
-                  {allLabel}
-                </button>
-                {roleLenses.map((lens) => {
-                  const isActive = activeRole === lens.role;
-                  const label = locale === "en" ? lens.labelEn : lens.labelTh;
-                  return (
-                    <button
-                      key={lens.role}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => handleSelectRole(lens.role)}
-                      className={cn(
-                        "inline-flex min-h-11 cursor-pointer items-center rounded-pill border px-4 text-small font-semibold transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-(--chip-height) sm:px-(--chip-padding-x)",
-                        isActive
-                          ? "border-transparent bg-match text-match-fg"
-                          : "border-border-strong bg-surface text-fg hover:bg-surface-muted"
-                      )}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
+                {allLabel}
+              </button>
+              {roleLenses.map((lens) => {
+                const isActive = activeRole === lens.role;
+                const label = locale === "en" ? lens.labelEn : lens.labelTh;
+                return (
+                  <button
+                    key={lens.role}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => handleSelectRole(lens.role)}
+                    className={cn(
+                      "inline-flex min-h-11 cursor-pointer items-center rounded-pill border px-4 text-small font-semibold transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-(--chip-height) sm:px-(--chip-padding-x)",
+                      isActive
+                        ? "border-transparent bg-match text-match-fg"
+                        : "border-border-strong bg-surface/80 text-fg hover:bg-surface-muted"
+                    )}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Dynamic Headline & Summary (announced via aria-live) */}
-            <div aria-live="polite" aria-atomic="true" className="space-y-3">
-              <p className="text-caption font-semibold uppercase tracking-wider text-primary">
-                {fullName}
-              </p>
-              <h1 className="max-w-(--container-content) font-display text-h1 font-bold tracking-tight text-fg">
-                {displayedHeadline}
-              </h1>
-              {displayedSummary && (
-                <p className="max-w-(--container-content) text-body text-fg-muted">
-                  {displayedSummary}
-                </p>
-              )}
-            </div>
-
-            {/* Fit Summary Box (shown when a role is active and at least one metric is visible) */}
-            {activeLens && activeLabel && (showSkills || showProjects || yearsExperience) && (
-              <div className="rounded-panel border border-border bg-canvas p-4 sm:p-5">
-                <p className="mb-2.5 text-caption font-semibold text-fg-muted">
-                  {locale === "en"
-                    ? `Fit summary for ${activeLabel}`
-                    : `สรุปความตรงตำแหน่ง ${activeLabel}`}
-                </p>
-                <div className="flex flex-wrap gap-x-5 gap-y-2 text-small font-medium text-fg">
-                  {showSkills && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-                      {locale === "en"
-                        ? `${matchedSkillCount} matching skills`
-                        : `${matchedSkillCount} ทักษะตรงตำแหน่ง`}
-                    </span>
-                  )}
-                  {showProjects && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-                      {locale === "en"
-                        ? `${matchedProjectCount} matching projects`
-                        : `${matchedProjectCount} โปรเจกต์ตรงตำแหน่ง`}
-                    </span>
-                  )}
-                  {yearsExperience && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-                      {locale === "en"
-                        ? `${yearsExperience} yrs experience`
-                        : `ประสบการณ์ ${yearsExperience} ปี`}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Primary CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              {resumeUrl && (
-                <ResumeDownloadButton
-                  resumeUrl={resumeUrl}
-                  label={t.hero.downloadResume}
-                />
-              )}
-
-              {showContact && (
-                <a
-                  href="#contact"
-                  className={cn(
-                    "inline-flex h-(--button-height-lg) items-center justify-center rounded-control border px-6 text-small font-semibold transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
-                    resumeUrl
-                      ? "border-border-strong bg-surface text-fg hover:bg-surface-muted"
-                      : "border-transparent bg-primary text-primary-fg shadow-raised hover:bg-primary-hover"
-                  )}
-                >
-                  {t.hero.contactMe}
-                </a>
-              )}
-
-              {showProjects && (
-                <a
-                  href={activeRole ? `/?role=${activeRole}#projects` : "#projects"}
-                  className="inline-flex h-(--button-height-lg) items-center justify-center gap-1.5 rounded-control px-4 text-small font-semibold text-primary transition-colors duration-(--duration-fast) hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                >
-                  {t.hero.viewProjects}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-
-            {bio && !activeLens && (
-              <p className="max-w-(--container-content) whitespace-pre-line border-t border-border pt-5 text-small text-fg-muted">
-                {bio}
-              </p>
-            )}
-          </div>
-
-          {/* Right Column: Portrait & Key Facts */}
-          <div className="min-w-0 lg:col-span-5">
-            <Card className="space-y-5 bg-canvas p-(--panel-padding)">
-              <div className="relative mx-auto aspect-square w-full max-w-[280px] overflow-hidden rounded-panel border border-border bg-surface-muted">
-                {avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={avatarUrl}
-                    alt={fullName}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center font-display text-h1 font-bold text-fg-muted">
-                    TN
-                  </div>
+            {activeLens && (showSkills || showProjects) && (
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-caption font-medium text-fg-muted">
+                {showSkills && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2
+                      className="h-3.5 w-3.5 shrink-0 text-success"
+                      aria-hidden="true"
+                    />
+                    {locale === "en"
+                      ? `${matchedSkillCount} matching skills`
+                      : `${matchedSkillCount} ทักษะตรง`}
+                  </span>
+                )}
+                {showProjects && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2
+                      className="h-3.5 w-3.5 shrink-0 text-success"
+                      aria-hidden="true"
+                    />
+                    {locale === "en"
+                      ? `${matchedProjectCount} matching projects`
+                      : `${matchedProjectCount} โปรเจกต์ตรง`}
+                  </span>
                 )}
               </div>
-
-              <div className="grid grid-cols-3 divide-x divide-border text-center">
-                <div className="px-2">
-                  <p className="font-display text-h3 font-bold text-fg">
-                    {yearsExperience || "—"}
-                  </p>
-                  <p className="text-caption text-fg-muted">{t.hero.yearsExp}</p>
-                </div>
-                <div className="px-2">
-                  <p className="font-display text-h3 font-bold text-fg">
-                    {projectCount}
-                  </p>
-                  <p className="text-caption text-fg-muted">
-                    {t.hero.projectsBuilt}
-                  </p>
-                </div>
-                <div className="min-w-0 px-2">
-                  <p className="truncate pt-1.5 text-small font-bold text-primary">
-                    {stackSummary}
-                  </p>
-                  <p className="text-caption text-fg-muted">{t.hero.techFocus}</p>
-                </div>
-              </div>
-
-              {location && (
-                <div className="flex items-center justify-center gap-1.5 text-caption text-fg-muted">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                  <span>{location}</span>
-                </div>
-              )}
-            </Card>
+            )}
           </div>
+
+          {/* Primary CTAs */}
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            {resumeUrl && (
+              <ResumeDownloadButton
+                resumeUrl={resumeUrl}
+                label={t.hero.downloadResume}
+              />
+            )}
+
+            {showContact && (
+              <a
+                href="#contact"
+                className={cn(
+                  "inline-flex h-(--button-height-lg) items-center justify-center rounded-control border px-6 text-small font-semibold transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+                  resumeUrl
+                    ? "border-border-strong bg-surface/80 text-fg hover:bg-surface-muted"
+                    : "border-transparent bg-primary text-primary-fg shadow-raised hover:bg-primary-hover"
+                )}
+              >
+                {t.hero.contactMe}
+              </a>
+            )}
+
+            {showProjects && (
+              <a
+                href={activeRole ? `/?role=${activeRole}#projects` : "#projects"}
+                className="inline-flex h-(--button-height-lg) items-center justify-center gap-1.5 rounded-control px-4 text-small font-semibold text-primary transition-colors duration-(--duration-fast) hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                {t.hero.viewProjects}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+
+          {/* Quiet Inline Meta Strip */}
+          {(yearsExperience || projectCount > 0 || location) && (
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2 text-caption text-fg-muted">
+              {yearsExperience && (
+                <span>
+                  {yearsExperience} {t.hero.yearsExp}
+                </span>
+              )}
+              {yearsExperience && projectCount > 0 && (
+                <span aria-hidden="true">·</span>
+              )}
+              {projectCount > 0 && (
+                <span>
+                  {projectCount} {t.hero.projectsBuilt}
+                </span>
+              )}
+              {(yearsExperience || projectCount > 0) && location && (
+                <span aria-hidden="true">·</span>
+              )}
+              {location && (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {location}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </section>

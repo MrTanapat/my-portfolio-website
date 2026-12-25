@@ -52,7 +52,7 @@ export function ProjectsShowcase({
   }, [projects, activeTech, activeRole]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {showFilter && allTechs.length > 1 && (
         <div
           role="group"
@@ -100,18 +100,20 @@ export function ProjectsShowcase({
           </p>
         </Card>
       ) : (
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
         {sortedAndFiltered.map((project) => {
           const title = localize(project, "title", locale);
           const summary = localize(project, "summary", locale);
           const isMatch = activeRole ? project.roles.includes(activeRole) : false;
+          const visibleTechs = project.technologies.slice(0, 4);
+          const extraTechCount = project.technologies.length - visibleTechs.length;
 
           return (
             <Card
               key={project.id}
               className={cn(
-                "group flex min-w-0 flex-col justify-between overflow-hidden transition-[border-color,transform] duration-(--duration-base) ease-emphasized hover:-translate-y-0.5 hover:border-primary/50",
-                isMatch && "border-primary/40"
+                "group flex min-w-0 flex-col justify-between overflow-hidden transition-[border-color,transform] duration-(--duration-base) ease-emphasized hover:-translate-y-0.5 hover:border-border-strong",
+                isMatch && "border-border-strong"
               )}
             >
               <div>
@@ -149,7 +151,7 @@ export function ProjectsShowcase({
                   </div>
                 </Link>
 
-                <div className="space-y-3 p-5">
+                <div className="p-6">
                   <Link
                     href={`/projects/${project.slug}`}
                     className="inline-flex items-center gap-1 font-display text-lead font-bold text-fg transition-colors duration-(--duration-fast) group-hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
@@ -161,21 +163,28 @@ export function ProjectsShowcase({
                     />
                   </Link>
 
-                  <p className="line-clamp-3 text-small text-fg-muted">
+                  <p className="mt-2 line-clamp-2 text-small leading-relaxed text-fg-muted">
                     {summary}
                   </p>
 
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {project.technologies.map((tech) => (
-                      <Badge key={tech} variant="outline">
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
+                  {visibleTechs.length > 0 && (
+                    <div className="mt-5 flex flex-wrap items-center gap-1.5">
+                      {visibleTechs.map((tech) => (
+                        <Badge key={tech} variant="outline">
+                          {tech}
+                        </Badge>
+                      ))}
+                      {extraTechCount > 0 && (
+                        <span className="px-1 text-caption font-medium text-fg-muted">
+                          +{extraTechCount}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-3 text-caption font-semibold">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-6 py-3.5 text-caption font-semibold">
                 <Link
                   href={`/projects/${project.slug}`}
                   className="inline-flex min-h-11 items-center text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-9"

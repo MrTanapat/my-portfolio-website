@@ -16,8 +16,11 @@ export function BlogSection({
   const t = getDictionary(locale);
 
   return (
-    <section id="blog" className="border-b border-border py-(--spacing-section)">
-      <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+    <section
+      id="blog"
+      className="border-b border-border bg-canvas py-(--spacing-section)"
+    >
+      <div className="mx-auto max-w-6xl space-y-12 px-4 sm:space-y-14 sm:px-6">
         <SectionHeader
           eyebrow={locale === "en" ? "Writing" : "บทความ"}
           title={t.sections.blogTitle}
@@ -33,7 +36,7 @@ export function BlogSection({
           }
         />
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => {
             const postRec = post as unknown as Record<string, unknown>;
             const title = localize(postRec, "title", locale);
@@ -45,8 +48,8 @@ export function BlogSection({
                 href={`/blog/${post.slug}`}
                 className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-panel"
               >
-                <Card className="flex h-full min-w-0 flex-col justify-between gap-4 p-(--panel-padding) transition-[border-color,transform] duration-(--duration-base) ease-emphasized group-hover:-translate-y-0.5 group-hover:border-primary/50">
-                  <div className="space-y-3">
+                <Card className="flex h-full min-w-0 flex-col justify-between p-6 transition-[border-color,transform] duration-(--duration-base) ease-emphasized group-hover:-translate-y-0.5 group-hover:border-border-strong">
+                  <div>
                     <div className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
                       <span>
                         {formatDate(post.publishedAt || post.createdAt, locale)}
@@ -58,22 +61,24 @@ export function BlogSection({
                       </span>
                     </div>
 
-                    <h3 className="font-display text-lead font-bold text-fg transition-colors duration-(--duration-fast) group-hover:text-primary">
+                    <h3 className="mt-1.5 font-display text-lead font-bold text-fg transition-colors duration-(--duration-fast) group-hover:text-primary">
                       {title}
                     </h3>
 
-                    <p className="line-clamp-3 text-small text-fg-muted">
+                    <p className="mt-2 line-clamp-2 text-small leading-relaxed text-fg-muted">
                       {excerpt}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5 pt-2">
-                    {post.tags.slice(0, 4).map((tag) => (
-                      <Badge key={tag} variant="outline">
-                        #{tag}
-                      </Badge>
-                    ))}
-                  </div>
+                  {post.tags.length > 0 && (
+                    <div className="mt-6 flex flex-wrap gap-1.5">
+                      {post.tags.slice(0, 3).map((tag) => (
+                        <Badge key={tag} variant="outline">
+                          #{tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
                 </Card>
               </Link>
             );

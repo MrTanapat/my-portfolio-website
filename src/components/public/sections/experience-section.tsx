@@ -26,14 +26,14 @@ export function ExperienceSection({
       id="experience"
       className="border-b border-border bg-surface py-(--spacing-section)"
     >
-      <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+      <div className="mx-auto max-w-6xl space-y-12 px-4 sm:space-y-14 sm:px-6">
         <SectionHeader
           eyebrow={locale === "en" ? "Background" : "ประสบการณ์"}
           title={t.sections.experienceTitle}
           description={t.sections.experienceSubtitle}
         />
 
-        <div className="relative space-y-6 before:absolute before:inset-y-2 before:left-4 before:w-px before:bg-border sm:before:left-5">
+        <div className="relative space-y-8 before:absolute before:inset-y-2 before:left-4 before:w-px before:bg-border sm:before:left-5">
           {experiences.map((exp) => {
             const expRec = exp as unknown as Record<string, unknown>;
             const role = localize(expRec, "role", locale);
@@ -41,6 +41,8 @@ export function ExperienceSection({
             const loc = localize(expRec, "location", locale);
             const descMd = localize(expRec, "descriptionMd", locale);
             const isMatch = activeRole ? exp.roles.includes(activeRole) : false;
+            const visibleTechs = exp.technologies.slice(0, 5);
+            const extraTechCount = exp.technologies.length - visibleTechs.length;
 
             const typeLabel =
               exp.type === "EDUCATION"
@@ -54,7 +56,7 @@ export function ExperienceSection({
                 <div
                   aria-hidden="true"
                   className={cn(
-                    "absolute left-0.5 top-5 flex h-7 w-7 items-center justify-center rounded-pill border-2 sm:left-1.5",
+                    "absolute left-0.5 top-6 flex h-7 w-7 items-center justify-center rounded-pill border-2 sm:left-1.5",
                     isMatch
                       ? "border-transparent bg-match text-match-fg"
                       : "border-primary bg-surface text-primary"
@@ -69,16 +71,16 @@ export function ExperienceSection({
 
                 <Card
                   className={cn(
-                    "min-w-0 space-y-4 bg-canvas p-(--panel-padding)",
-                    isMatch && "border-primary/40"
+                    "min-w-0 bg-canvas p-6",
+                    isMatch && "border-border-strong"
                   )}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge
                           variant={
-                            exp.type === "EDUCATION" ? "warning" : "default"
+                            exp.type === "EDUCATION" ? "outline" : "default"
                           }
                         >
                           {typeLabel}
@@ -110,16 +112,24 @@ export function ExperienceSection({
                   </div>
 
                   {descMd && (
-                    <MarkdownRenderer content={descMd} className="text-small" />
+                    <MarkdownRenderer
+                      content={descMd}
+                      className="mt-5 max-w-(--container-content) text-small leading-relaxed"
+                    />
                   )}
 
-                  {exp.technologies.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {exp.technologies.map((tech) => (
+                  {visibleTechs.length > 0 && (
+                    <div className="mt-6 flex flex-wrap items-center gap-1.5">
+                      {visibleTechs.map((tech) => (
                         <Badge key={tech} variant="outline">
                           {tech}
                         </Badge>
                       ))}
+                      {extraTechCount > 0 && (
+                        <span className="px-1 text-caption font-medium text-fg-muted">
+                          +{extraTechCount}
+                        </span>
+                      )}
                     </div>
                   )}
                 </Card>

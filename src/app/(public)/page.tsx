@@ -186,9 +186,9 @@ export default async function HomePage({
       {sectionVisibility.projects && projects.length > 0 && (
         <section
           id="projects"
-          className="border-b border-border py-(--spacing-section)"
+          className="border-b border-border bg-canvas py-(--spacing-section)"
         >
-          <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+          <div className="mx-auto max-w-6xl space-y-12 px-4 sm:space-y-14 sm:px-6">
             <SectionHeader
               eyebrow={locale === "en" ? "Selected Work" : "ผลงาน"}
               title={t.sections.projectsTitle}
