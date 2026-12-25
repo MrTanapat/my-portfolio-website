@@ -124,6 +124,7 @@ model Experience {
   technologies    String[]
   roles           String[]       @default([])
   companyUrl      String?
+  logoUrl         String?
   sortOrder       Int            @default(0)
   visible         Boolean        @default(true)
   createdAt       DateTime       @default(now())

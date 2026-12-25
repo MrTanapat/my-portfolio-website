@@ -131,13 +131,13 @@ export function PublicNavbar({
         >
           <div
             className={cn(
-              "mx-auto flex w-full items-center justify-between gap-3 transition-[max-width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              "relative mx-auto flex w-full items-center justify-between gap-3 transition-[max-width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
               isScrolled ? "max-w-5xl" : "max-w-6xl"
             )}
           >
             <Link
               href="/"
-              className="inline-flex min-h-11 min-w-0 shrink-0 items-center rounded-pill px-2 font-display font-bold tracking-tight text-fg transition-colors duration-(--duration-fast) hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="absolute left-1/2 inline-flex min-h-11 max-w-[calc(100%-6rem)] shrink-0 -translate-x-1/2 items-center rounded-pill px-2 font-display font-bold tracking-tight text-fg transition-colors duration-(--duration-fast) hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:static lg:max-w-none lg:translate-x-0"
             >
               <span className="truncate text-body">{brandName}</span>
             </Link>
@@ -161,7 +161,7 @@ export function PublicNavbar({
               ))}
             </nav>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
               <div className="hidden items-center gap-2 lg:flex">
                 <LocaleSwitcher currentLocale={locale} />
                 <ThemeToggle />

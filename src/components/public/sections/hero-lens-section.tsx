@@ -157,7 +157,7 @@ export function HeroLensSection({
     <section
       ref={sectionRef}
       id="about"
-      className="hero-interactive relative overflow-hidden border-b border-border bg-surface py-24 sm:py-32 lg:py-36"
+      className="hero-interactive relative flex min-h-[calc(100svh-var(--nav-height))] items-center overflow-hidden border-b border-border bg-surface py-8 sm:min-h-0 sm:py-24 lg:py-36"
     >
       {/* Interactive Mouse-Following Background Layers */}
       <div
@@ -173,10 +173,10 @@ export function HeroLensSection({
         className="hero-spotlight pointer-events-none absolute inset-0"
       />
 
-      <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
-        <div className="flex flex-col items-center space-y-8">
+      <div className="relative mx-auto w-full max-w-3xl px-4 text-center sm:px-6">
+        <div className="flex flex-col items-center space-y-5 sm:space-y-8">
           {openToWork && (
-            <div className="inline-flex max-w-full items-center gap-2 rounded-pill border border-success/25 bg-success-soft px-3.5 py-1.5 text-caption font-semibold text-success">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-pill border border-success/25 bg-success-soft px-3 py-1 text-caption font-semibold text-success sm:px-3.5 sm:py-1.5">
               <span
                 className="h-2 w-2 shrink-0 rounded-pill bg-success"
                 aria-hidden="true"
@@ -186,22 +186,22 @@ export function HeroLensSection({
           )}
 
           {/* Dynamic Headline & Summary (announced via aria-live) */}
-          <div aria-live="polite" aria-atomic="true" className="space-y-3">
+          <div aria-live="polite" aria-atomic="true" className="space-y-2 sm:space-y-3">
             <p className="text-caption font-semibold uppercase tracking-wider text-primary">
               {fullName}
             </p>
-            <h1 className="font-display text-display font-bold tracking-tight text-fg">
+            <h1 className="font-display text-h2 font-bold leading-tight tracking-tight text-fg sm:text-h1 lg:text-display">
               {displayedHeadline}
             </h1>
             {displayedSummary && (
-              <p className="mx-auto line-clamp-2 max-w-[48ch] pt-1 text-body leading-relaxed text-fg-muted">
+              <p className="mx-auto line-clamp-2 max-w-[48ch] text-small leading-relaxed text-fg-muted sm:pt-1 sm:text-body">
                 {displayedSummary}
               </p>
             )}
           </div>
 
           {/* Hiring Lens Role Selector (compact, accessible label) */}
-          <div className="flex flex-col items-center gap-3">
+          <div className="flex flex-col items-center gap-2.5 sm:gap-3">
             <p id="hiring-lens-label" className="sr-only">
               {lensPrompt}
             </p>
@@ -209,7 +209,7 @@ export function HeroLensSection({
               role="group"
               aria-labelledby="hiring-lens-label"
               className={cn(
-                "flex flex-wrap items-center justify-center gap-2 transition-opacity duration-(--duration-fast)",
+                "flex flex-wrap items-center justify-center gap-1.5 transition-opacity duration-(--duration-fast) sm:gap-2",
                 isPending && "opacity-70"
               )}
             >
@@ -218,7 +218,7 @@ export function HeroLensSection({
                 aria-pressed={activeRole === null}
                 onClick={handleClearRole}
                 className={cn(
-                  "inline-flex min-h-11 cursor-pointer items-center rounded-pill border px-4 text-small font-medium transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-(--chip-height) sm:px-(--chip-padding-x)",
+                  "inline-flex min-h-9 cursor-pointer items-center rounded-pill border px-3 text-caption font-medium transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-(--chip-height) sm:px-(--chip-padding-x) sm:text-small",
                   activeRole === null
                     ? "border-primary bg-primary-soft text-primary-soft-fg"
                     : "border-border-strong bg-surface/80 text-fg-muted hover:bg-surface-muted hover:text-fg"
@@ -236,7 +236,7 @@ export function HeroLensSection({
                     aria-pressed={isActive}
                     onClick={() => handleSelectRole(lens.role)}
                     className={cn(
-                      "inline-flex min-h-11 cursor-pointer items-center rounded-pill border px-4 text-small font-semibold transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-(--chip-height) sm:px-(--chip-padding-x)",
+                      "inline-flex min-h-9 cursor-pointer items-center rounded-pill border px-3 text-caption font-semibold transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-(--chip-height) sm:px-(--chip-padding-x) sm:text-small",
                       isActive
                         ? "border-transparent bg-match text-match-fg"
                         : "border-border-strong bg-surface/80 text-fg hover:bg-surface-muted"
@@ -277,7 +277,7 @@ export function HeroLensSection({
           </div>
 
           {/* Primary CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 sm:pt-1">
             {resumeUrl && (
               <ResumeDownloadButton
                 resumeUrl={resumeUrl}
@@ -289,7 +289,7 @@ export function HeroLensSection({
               <a
                 href="#contact"
                 className={cn(
-                  "inline-flex h-(--button-height-lg) items-center justify-center rounded-control border px-6 text-small font-semibold transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+                  "inline-flex h-10 items-center justify-center rounded-control border px-4 text-caption font-semibold transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:h-(--button-height-lg) sm:px-6 sm:text-small",
                   resumeUrl
                     ? "border-border-strong bg-surface/80 text-fg hover:bg-surface-muted"
                     : "border-transparent bg-primary text-primary-fg shadow-raised hover:bg-primary-hover"
@@ -302,17 +302,17 @@ export function HeroLensSection({
             {showProjects && (
               <a
                 href={activeRole ? `/?role=${activeRole}#projects` : "#projects"}
-                className="inline-flex h-(--button-height-lg) items-center justify-center gap-1.5 rounded-control px-4 text-small font-semibold text-primary transition-colors duration-(--duration-fast) hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-control px-3 text-caption font-semibold text-primary transition-colors duration-(--duration-fast) hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:h-(--button-height-lg) sm:px-4 sm:text-small"
               >
                 {t.hero.viewProjects}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
               </a>
             )}
           </div>
 
           {/* Quiet Inline Meta Strip */}
           {(yearsExperience || projectCount > 0 || location) && (
-            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2 text-caption text-fg-muted">
+            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-caption text-fg-muted sm:gap-x-3 sm:pt-2">
               {yearsExperience && (
                 <span>
                   {yearsExperience} {t.hero.yearsExp}
