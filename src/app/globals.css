@@ -121,3 +121,118 @@
 .hljs-class .hljs-title {
   color: #38bdf8; /* token-ignore */
 }
+
+/* Interactive Hero Background (Spotlight + Dot Grid) */
+.hero-interactive {
+  --mx: 50%;
+  --my: 35%;
+}
+
+.hero-dot-grid {
+  background-image: radial-gradient(
+    var(--border-strong) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+  opacity: 0.45;
+  mask-image: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    var(--fg) 0%,
+    transparent 75%
+  );
+  -webkit-mask-image: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    var(--fg) 0%,
+    transparent 75%
+  );
+}
+
+.hero-dot-grid-base {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.35;
+  mask-image: radial-gradient(
+    ellipse 80% 70% at 50% 45%,
+    var(--fg) 0%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 70% at 50% 45%,
+    var(--fg) 0%,
+    transparent 100%
+  );
+}
+
+.hero-spotlight {
+  background:
+    radial-gradient(
+      520px circle at var(--mx) var(--my),
+      color-mix(in srgb, var(--primary) 14%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      340px circle at var(--mx) var(--my),
+      color-mix(in srgb, var(--match) 16%, transparent),
+      transparent 60%
+    );
+}
+
+.dark .hero-spotlight {
+  background:
+    radial-gradient(
+      520px circle at var(--mx) var(--my),
+      color-mix(in srgb, var(--primary) 20%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      300px circle at var(--mx) var(--my),
+      color-mix(in srgb, var(--match) 12%, transparent),
+      transparent 60%
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-interactive {
+    --mx: 50%;
+    --my: 35%;
+  }
+}
+
+/* Single-Row Tech Stack Marquee */
+@keyframes skills-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+.skills-marquee-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--fg) 8%,
+    var(--fg) 92%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--fg) 8%,
+    var(--fg) 92%,
+    transparent
+  );
+}
+
+.skills-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  animation: skills-marquee-scroll 28s linear infinite;
+  will-change: transform;
+}
+
+.skills-marquee-mask:hover .skills-marquee-group {
+  animation-play-state: paused;
+}

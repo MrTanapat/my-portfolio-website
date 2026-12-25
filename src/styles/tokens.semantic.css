@@ -173,7 +173,7 @@
   --shadow-overlay: var(--elevation-overlay);
 
   /* Layout */
-  --spacing-section: clamp(4rem, 3rem + 4vw, 7rem);
+  --spacing-section: clamp(4.5rem, 3.5rem + 5vw, 8.5rem);
   --spacing-gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
   --container-content: 68ch;
   --container-page: 72rem;

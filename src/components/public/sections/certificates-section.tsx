@@ -19,14 +19,14 @@ export function CertificatesSection({
       id="certificates"
       className="border-b border-border bg-surface py-(--spacing-section)"
     >
-      <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
+      <div className="mx-auto max-w-6xl space-y-12 px-4 sm:space-y-14 sm:px-6">
         <SectionHeader
           eyebrow={locale === "en" ? "Credentials" : "ใบรับรอง"}
           title={t.sections.certificatesTitle}
           description={t.sections.certificatesSubtitle}
         />
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {certificates.map((cert) => {
             const certRec = cert as unknown as Record<string, unknown>;
             const title = localize(certRec, "title", locale);
@@ -46,24 +46,26 @@ export function CertificatesSection({
                       className="h-44 w-full border-b border-border object-cover"
                     />
                   )}
-                  <div className="space-y-2 p-5">
+                  <div className="p-6">
                     <div className="flex items-center gap-2 text-caption font-semibold text-primary">
                       <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span className="min-w-0 truncate">
                         {cert.issuer} · {formatMonthYear(cert.issueDate, locale)}
                       </span>
                     </div>
-                    <h3 className="font-display text-body font-bold text-fg">
+                    <h3 className="mt-1.5 font-display text-body font-bold text-fg">
                       {title}
                     </h3>
                     {desc && (
-                      <p className="text-caption text-fg-muted">{desc}</p>
+                      <p className="mt-2 line-clamp-2 text-caption leading-relaxed text-fg-muted">
+                        {desc}
+                      </p>
                     )}
                   </div>
                 </div>
 
                 {cert.credentialUrl && (
-                  <div className="border-t border-border px-5 py-3">
+                  <div className="border-t border-border px-6 py-3.5">
                     <a
                       href={cert.credentialUrl}
                       target="_blank"

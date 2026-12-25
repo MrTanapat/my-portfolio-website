@@ -7,6 +7,10 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import type { SectionVisibility } from "@/lib/public-data";
+import { cn } from "@/lib/utils";
+
+const SCROLL_COLLAPSE_THRESHOLD = 48;
+const SCROLL_EXPAND_THRESHOLD = 16;
 
 export function PublicNavbar({
   locale,
@@ -18,9 +22,38 @@ export function PublicNavbar({
   brandName: string;
 }) {
   const [open, setOpen] = React.useState(false);
+  const [isScrolled, setIsScrolled] = React.useState(false);
   const toggleBtnRef = React.useRef<HTMLButtonElement>(null);
   const drawerRef = React.useRef<HTMLDivElement>(null);
   const t = getDictionary(locale);
+
+  React.useEffect(() => {
+    let rafId = 0;
+
+    const updateScrolled = () => {
+      const y = window.scrollY;
+      setIsScrolled((prev) => {
+        if (prev && y < SCROLL_EXPAND_THRESHOLD) return false;
+        if (!prev && y > SCROLL_COLLAPSE_THRESHOLD) return true;
+        return prev;
+      });
+    };
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        updateScrolled();
+      });
+    };
+
+    updateScrolled();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
 
   const links = [
     { href: "/#about", label: t.nav.about, show: true },
@@ -80,48 +113,74 @@ export function PublicNavbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex h-(--nav-height) max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-control font-display font-bold tracking-tight text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+      <header
+        className={cn(
+          "sticky top-0 z-40 w-full",
+          isScrolled && "pointer-events-none"
+        )}
+      >
+        <div
+          className={cn(
+            "pointer-events-auto mx-auto flex items-center justify-between border",
+            "transition-[width,max-width,height,transform,border-radius,background-color,border-color,box-shadow,padding,backdrop-filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[transform,max-width,border-radius]",
+            "motion-reduce:transition-none motion-reduce:duration-0",
+            isScrolled
+              ? "h-14 w-[calc(100%-1.5rem)] max-w-5xl translate-y-3 rounded-[1.75rem] border-border/80 bg-surface/65 px-3 shadow-overlay backdrop-blur-xl sm:w-[calc(100%-3rem)] sm:px-5"
+              : "h-(--nav-height) w-full max-w-full translate-y-0 rounded-none border-transparent border-b-border bg-surface/95 px-4 shadow-none backdrop-blur-md sm:px-6"
+          )}
+        >
+          <div
+            className={cn(
+              "relative mx-auto flex w-full items-center justify-between gap-3 transition-[max-width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              isScrolled ? "max-w-5xl" : "max-w-6xl"
+            )}
           >
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-primary text-caption font-bold text-primary-fg"
-          >
-            TN
-          </span>
-          <span className="truncate text-body">{brandName}</span>
-        </Link>
-
-        {/* Desktop Nav */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
-          {links.map((item) => (
             <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-control px-3 py-2 text-small font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              href="/"
+              className="absolute left-1/2 inline-flex min-h-11 max-w-[calc(100%-6rem)] shrink-0 -translate-x-1/2 items-center rounded-pill px-2 font-display font-bold tracking-tight text-fg transition-colors duration-(--duration-fast) hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:static lg:max-w-none lg:translate-x-0"
             >
-              {item.label}
+              <span className="truncate text-body">{brandName}</span>
             </Link>
-          ))}
-        </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <LocaleSwitcher currentLocale={locale} />
-          <ThemeToggle />
-          <button
-            ref={toggleBtnRef}
-            type="button"
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="mobile-nav-drawer"
-            onClick={() => setOpen((prev) => !prev)}
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control border border-border bg-surface text-fg transition-colors duration-(--duration-fast) hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden"
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+            {/* Desktop Nav */}
+            <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+              {links.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "group relative inline-flex shrink-0 items-center whitespace-nowrap rounded-pill px-3 py-1.5 text-small font-medium text-fg-muted",
+                    "transition-all duration-(--duration-fast) ease-emphasized",
+                    "hover:-translate-y-px hover:bg-primary-soft/70 hover:text-primary active:translate-y-0 active:scale-[0.98]",
+                    "after:pointer-events-none after:absolute after:bottom-1 after:left-1/2 after:h-0.5 after:w-4 after:-translate-x-1/2 after:scale-x-0 after:rounded-pill after:bg-primary after:transition-transform after:duration-(--duration-fast) after:ease-emphasized hover:after:scale-x-100",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+              <div className="hidden items-center gap-2 lg:flex">
+                <LocaleSwitcher currentLocale={locale} />
+                <ThemeToggle />
+              </div>
+              <button
+                ref={toggleBtnRef}
+                type="button"
+                aria-label={open ? "Close menu" : "Open menu"}
+                aria-expanded={open}
+                aria-controls="mobile-nav-drawer"
+                onClick={() => setOpen((prev) => !prev)}
+                className={cn(
+                  "inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-border bg-surface text-fg transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px hover:bg-surface-muted active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden",
+                  isScrolled ? "h-10 w-10 rounded-pill" : "rounded-control"
+                )}
+              >
+                {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -155,7 +214,7 @@ export function PublicNavbar({
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <nav aria-label="Mobile navigation links" className="mt-4 flex flex-col gap-1 overflow-y-auto">
+            <nav aria-label="Mobile navigation links" className="mt-4 flex flex-1 flex-col gap-1 overflow-y-auto">
               {links.map((item) => (
                 <Link
                   key={item.href}
@@ -167,6 +226,23 @@ export function PublicNavbar({
                 </Link>
               ))}
             </nav>
+
+            <div className="mt-auto border-t border-border pt-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-caption font-medium text-fg-muted">
+                    {locale === "en" ? "Language" : "ภาษา"}
+                  </span>
+                  <LocaleSwitcher currentLocale={locale} variant="dropdown" dropUp />
+                </div>
+                <div className="flex flex-col items-end gap-1.5">
+                  <span className="text-caption font-medium text-fg-muted">
+                    {locale === "en" ? "Theme" : "ธีม"}
+                  </span>
+                  <ThemeToggle />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}

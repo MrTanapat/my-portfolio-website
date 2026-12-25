@@ -9,6 +9,7 @@ import {
   upsertExperienceAction,
 } from "@/actions/admin";
 import { MarkdownSplitEditor } from "@/components/admin/markdown-split-editor";
+import { MediaUploader } from "@/components/admin/media-uploader";
 import { RoleMultiSelect } from "@/components/admin/role-multi-select";
 import {
   HIRING_ROLE_LABELS,
@@ -43,6 +44,7 @@ const EMPTY_EXP = {
   technologiesText: "",
   roles: [] as HiringRole[],
   companyUrl: "",
+  logoUrl: "",
   sortOrder: 0,
   visible: true,
 };
@@ -86,6 +88,7 @@ export function ExperienceManager({
       technologiesText: item.technologies.join(", "),
       roles: item.roles.filter(isHiringRole),
       companyUrl: item.companyUrl || "",
+      logoUrl: item.logoUrl || "",
       sortOrder: item.sortOrder,
       visible: item.visible,
     });
@@ -118,6 +121,7 @@ export function ExperienceManager({
         .filter(Boolean),
       roles: form.roles,
       companyUrl: form.companyUrl || null,
+      logoUrl: form.logoUrl || null,
       sortOrder: form.sortOrder,
       visible: form.visible,
     });
@@ -365,6 +369,14 @@ export function ExperienceManager({
               onChange={(roles) => setForm({ ...form, roles })}
             />
 
+            <MediaUploader
+              label="โลโก้บริษัท / มหาวิทยาลัย (Logo)"
+              folder="media"
+              accept="image/jpeg,image/png,image/webp,image/svg+xml"
+              value={form.logoUrl}
+              onChange={(url) => setForm({ ...form, logoUrl: url })}
+            />
+
             <div className="flex justify-end gap-2 pt-3 border-t border-border">
               <Button
                 type="button"
@@ -392,39 +404,51 @@ export function ExperienceManager({
             key={item.id}
             className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <Badge
-                  variant={
-                    item.type === "EDUCATION"
-                      ? "warning"
-                      : item.type === "INTERNSHIP"
-                        ? "default"
-                        : "success"
-                  }
-                >
-                  {item.type}
-                </Badge>
-                <h3 className="text-base font-bold text-fg">
-                  {item.roleTh} — {item.orgNameTh}
-                </h3>
-                {!item.visible && <Badge variant="danger">ซ่อนอยู่</Badge>}
-              </div>
-              <p className="text-xs text-fg-muted">
-                {formatMonthYear(item.startDate, "th")} –{" "}
-                {item.isCurrent
-                  ? "ปัจจุบัน"
-                  : formatMonthYear(item.endDate, "th")}
-              </p>
-              {item.roles.length > 0 && (
-                <div className="flex flex-wrap gap-1 pt-1">
-                  {item.roles.filter(isHiringRole).map((r) => (
-                    <Tag key={r} variant="match" size="sm">
-                      {HIRING_ROLE_LABELS[r].th}
-                    </Tag>
-                  ))}
+            <div className="flex items-start gap-3.5">
+              {item.logoUrl && (
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-panel border border-border bg-surface p-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.logoUrl}
+                    alt={item.orgNameTh}
+                    className="h-full w-full object-contain"
+                  />
                 </div>
               )}
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge
+                    variant={
+                      item.type === "EDUCATION"
+                        ? "warning"
+                        : item.type === "INTERNSHIP"
+                          ? "default"
+                          : "success"
+                    }
+                  >
+                    {item.type}
+                  </Badge>
+                  <h3 className="text-base font-bold text-fg">
+                    {item.roleTh} — {item.orgNameTh}
+                  </h3>
+                  {!item.visible && <Badge variant="danger">ซ่อนอยู่</Badge>}
+                </div>
+                <p className="text-xs text-fg-muted">
+                  {formatMonthYear(item.startDate, "th")} –{" "}
+                  {item.isCurrent
+                    ? "ปัจจุบัน"
+                    : formatMonthYear(item.endDate, "th")}
+                </p>
+                {item.roles.length > 0 && (
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {item.roles.filter(isHiringRole).map((r) => (
+                      <Tag key={r} variant="match" size="sm">
+                        {HIRING_ROLE_LABELS[r].th}
+                      </Tag>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="flex items-center gap-2">

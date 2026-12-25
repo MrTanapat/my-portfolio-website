@@ -109,6 +109,7 @@ export const experienceSchema = z.object({
   technologies: z.array(z.string().min(1).max(60)).default([]),
   roles: rolesSchema,
   companyUrl: z.string().max(500).optional().nullable(),
+  logoUrl: z.string().max(1000).optional().nullable(),
   sortOrder: z.coerce.number().int().default(0),
   visible: z.boolean().default(true),
 });

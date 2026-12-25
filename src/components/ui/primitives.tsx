@@ -250,7 +250,7 @@ export function SectionHeader({
     >
       <div className={cn("min-w-0 max-w-(--container-content)", isCentered && "mx-auto")}>
         {eyebrow && (
-          <p className="mb-1.5 text-caption font-semibold uppercase tracking-wider text-primary">
+          <p className="mb-1 text-caption font-semibold uppercase tracking-wider text-primary">
             {eyebrow}
           </p>
         )}
@@ -263,7 +263,9 @@ export function SectionHeader({
           {title}
         </Heading>
         {description && (
-          <p className="mt-2 text-body text-fg-muted">{description}</p>
+          <p className="mt-3 max-w-[58ch] text-body leading-relaxed text-fg-muted">
+            {description}
+          </p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}
