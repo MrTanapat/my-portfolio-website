@@ -14,13 +14,20 @@ export default async function AdminLoginPage({
   }
 
   const params = await searchParams;
-  const config = await prisma.siteConfig.findUnique({
-    where: { id: "default" },
-    select: { allowPasswordLogin: true },
-  });
-
-  const allowPasswordLogin = config?.allowPasswordLogin ?? true;
   const githubEnabled = isGitHubOAuthConfigured();
+  let allowPasswordLogin = !githubEnabled;
+
+  try {
+    const config = await prisma.siteConfig.findUnique({
+      where: { id: "default" },
+      select: { allowPasswordLogin: true },
+    });
+    if (config && githubEnabled) {
+      allowPasswordLogin = config.allowPasswordLogin;
+    }
+  } catch (err) {
+    console.error("Failed to load siteConfig on /admin/login:", err);
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12 text-fg">

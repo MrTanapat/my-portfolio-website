@@ -186,29 +186,31 @@ export default async function HomePage({
       {sectionVisibility.projects && projects.length > 0 && (
         <section
           id="projects"
-          className="border-b border-border bg-canvas py-(--spacing-section)"
+          className="flex min-h-[calc(100svh-var(--nav-height))] flex-col justify-center border-b border-border bg-canvas py-10 sm:py-12"
         >
-          <div className="mx-auto max-w-6xl space-y-12 px-4 sm:space-y-14 sm:px-6">
+          <div className="mx-auto w-full max-w-6xl space-y-5 px-4 sm:space-y-6 sm:px-6">
             <SectionHeader
-              eyebrow={locale === "en" ? "Selected Work" : "ผลงาน"}
+              eyebrow={locale === "en" ? "Work" : "งานที่เคยทำ"}
               title={t.sections.projectsTitle}
-              description={t.sections.projectsSubtitle}
-              action={
-                <Link
-                  href={activeRole ? `/projects?role=${activeRole}` : "/projects"}
-                  className="inline-flex min-h-11 items-center gap-1.5 text-small font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                >
-                  {t.sections.viewAllProjects}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              }
+              align="center"
             />
 
             <ProjectsShowcase
               projects={projects}
               locale={locale}
               activeRole={activeRole}
+              maxItems={3}
             />
+
+            <div className="flex justify-center">
+              <Link
+                href={activeRole ? `/projects?role=${activeRole}` : "/projects"}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-pill border border-border bg-surface px-4 text-caption font-semibold text-primary transition-colors duration-(--duration-fast) hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-10 sm:text-small"
+              >
+                {t.sections.viewAllProjects}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </section>
       )}

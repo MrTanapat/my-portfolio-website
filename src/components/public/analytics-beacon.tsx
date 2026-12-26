@@ -67,7 +67,7 @@ export function ResumeDownloadButton({
           targetLabel: "Resume PDF",
         })
       }
-      className="inline-flex h-(--button-height-lg) items-center justify-center gap-2 rounded-control bg-primary px-6 text-small font-semibold text-primary-fg shadow-raised transition-colors duration-(--duration-fast) hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+      className="inline-flex h-(--button-height-lg) items-center justify-center gap-2 rounded-control bg-primary-solid px-6 text-small font-semibold text-primary-solid-fg shadow-raised transition-colors duration-(--duration-fast) hover:bg-primary-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
     >
       <Download className="h-4 w-4" aria-hidden="true" />
       {label}

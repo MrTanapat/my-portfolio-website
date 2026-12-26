@@ -188,7 +188,7 @@ export function ProjectsManager({
                 onClick={() => setLangTab("th")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                   langTab === "th"
-                    ? "bg-primary text-primary-fg"
+                    ? "bg-primary-solid text-primary-solid-fg"
                     : "bg-surface-muted text-fg-muted  "
                 }`}
               >
@@ -199,7 +199,7 @@ export function ProjectsManager({
                 onClick={() => setLangTab("en")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                   langTab === "en"
-                    ? "bg-primary text-primary-fg"
+                    ? "bg-primary-solid text-primary-solid-fg"
                     : "bg-surface-muted text-fg-muted  "
                 }`}
               >

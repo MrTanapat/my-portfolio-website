@@ -166,7 +166,7 @@ export function AdminSidebar({
                 className={cn(
                   "flex min-h-10 items-center justify-between rounded-control px-3 py-2 text-small font-medium transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
                   active
-                    ? "bg-primary text-primary-fg shadow-raised"
+                    ? "bg-primary-solid text-primary-solid-fg shadow-raised"
                     : "text-fg-muted hover:bg-surface-muted hover:text-fg"
                 )}
               >

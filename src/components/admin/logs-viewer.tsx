@@ -93,7 +93,7 @@ export function LogsViewer({
           onClick={() => setTab("audit")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer ${
             tab === "audit"
-              ? "bg-primary text-primary-fg"
+              ? "bg-primary-solid text-primary-solid-fg"
               : "bg-surface text-fg-muted border border-border"
           }`}
         >
@@ -106,7 +106,7 @@ export function LogsViewer({
           onClick={() => setTab("analytics")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer ${
             tab === "analytics"
-              ? "bg-primary text-primary-fg"
+              ? "bg-primary-solid text-primary-solid-fg"
               : "bg-surface text-fg-muted border border-border"
           }`}
         >
@@ -119,7 +119,7 @@ export function LogsViewer({
           onClick={() => setTab("system")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer ${
             tab === "system"
-              ? "bg-primary text-primary-fg"
+              ? "bg-primary-solid text-primary-solid-fg"
               : "bg-surface text-fg-muted border border-border"
           }`}
         >
