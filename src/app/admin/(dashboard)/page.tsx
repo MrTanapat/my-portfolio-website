@@ -134,7 +134,7 @@ export default async function AdminOverviewPage() {
             )}
             <Link
               href="/admin/projects"
-              className="inline-flex h-(--button-height-md) items-center gap-1.5 rounded-control bg-primary px-3.5 text-caption font-medium text-primary-fg shadow-raised transition-colors duration-(--duration-fast) hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="inline-flex h-(--button-height-md) items-center gap-1.5 rounded-control bg-primary-solid px-3.5 text-caption font-medium text-primary-solid-fg shadow-raised transition-colors duration-(--duration-fast) hover:bg-primary-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               จัดการผลงาน

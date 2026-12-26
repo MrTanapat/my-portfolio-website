@@ -50,7 +50,7 @@ export function InboxManager({
               onClick={() => setFilter(tab)}
               className={`rounded-lg px-3 py-1.5 font-medium cursor-pointer ${
                 filter === tab
-                  ? "bg-primary text-primary-fg"
+                  ? "bg-primary-solid text-primary-solid-fg"
                   : "text-fg-muted"
               }`}
             >

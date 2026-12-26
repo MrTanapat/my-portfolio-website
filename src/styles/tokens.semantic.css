@@ -37,6 +37,9 @@
   --primary: var(--palette-lens-600);
   --primary-hover: var(--palette-lens-700);
   --primary-fg: var(--palette-white);
+  --primary-solid: var(--palette-ink-900);
+  --primary-solid-hover: var(--palette-ink-800);
+  --primary-solid-fg: var(--palette-white);
   --primary-soft: var(--palette-lens-50);
   --primary-soft-fg: var(--palette-lens-700);
 
@@ -81,6 +84,9 @@
   --primary: var(--palette-lens-400);
   --primary-hover: var(--palette-lens-300);
   --primary-fg: var(--palette-ink-950);
+  --primary-solid: var(--palette-ink-50);
+  --primary-solid-hover: var(--palette-white);
+  --primary-solid-fg: var(--palette-ink-950);
   --primary-soft: rgb(139 130 255 / 0.14);
   --primary-soft-fg: var(--palette-lens-200);
 
@@ -117,6 +123,9 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-fg: var(--primary-fg);
+  --color-primary-solid: var(--primary-solid);
+  --color-primary-solid-hover: var(--primary-solid-hover);
+  --color-primary-solid-fg: var(--primary-solid-fg);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-fg: var(--primary-soft-fg);
   --color-match: var(--match);

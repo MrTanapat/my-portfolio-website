@@ -128,7 +128,7 @@ export default async function ProjectCaseStudyPage({
                 href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-(--button-height-md) items-center gap-2 rounded-control bg-primary px-4 text-small font-semibold text-primary-fg shadow-raised transition-colors duration-(--duration-fast) hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                className="inline-flex h-(--button-height-md) items-center gap-2 rounded-control bg-primary-solid px-4 text-small font-semibold text-primary-solid-fg shadow-raised transition-colors duration-(--duration-fast) hover:bg-primary-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 {t.sections.liveDemo}

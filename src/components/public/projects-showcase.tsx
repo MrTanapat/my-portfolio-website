@@ -130,7 +130,7 @@ export function ProjectsShowcase({
                   className={cn(
                     "inline-flex h-8 cursor-pointer items-center rounded-pill border px-3 text-caption font-semibold transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
                     activeTech === "ALL"
-                      ? "border-transparent bg-primary text-primary-fg"
+                      ? "border-transparent bg-primary-solid text-primary-solid-fg"
                       : "border-border-strong bg-surface text-fg-muted hover:bg-surface-muted hover:text-fg"
                   )}
                 >
@@ -146,7 +146,7 @@ export function ProjectsShowcase({
                     className={cn(
                       "inline-flex h-8 cursor-pointer items-center rounded-pill border px-2.5 text-caption font-medium transition-colors duration-(--duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
                       activeTech === tech
-                        ? "border-transparent bg-primary text-primary-fg"
+                        ? "border-transparent bg-primary-solid text-primary-solid-fg"
                         : "border-border-strong bg-surface text-fg-muted hover:bg-surface-muted hover:text-fg"
                     )}
                   >

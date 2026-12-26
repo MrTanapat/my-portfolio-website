@@ -292,7 +292,7 @@ export function HeroLensSection({
                   "inline-flex h-10 items-center justify-center rounded-control border px-4 text-caption font-semibold transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:h-(--button-height-lg) sm:px-6 sm:text-small",
                   resumeUrl
                     ? "border-border-strong bg-surface/80 text-fg hover:bg-surface-muted"
-                    : "border-transparent bg-primary text-primary-fg shadow-raised hover:bg-primary-hover"
+                    : "border-transparent bg-primary-solid text-primary-solid-fg shadow-raised hover:bg-primary-solid-hover"
                 )}
               >
                 {t.hero.contactMe}
