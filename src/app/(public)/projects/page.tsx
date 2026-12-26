@@ -7,7 +7,6 @@ import { isHiringRole } from "@/lib/hiring-lens";
 import { getDictionary } from "@/lib/i18n";
 import { ProjectsShowcase } from "@/components/public/projects-showcase";
 import { AnalyticsBeacon } from "@/components/public/analytics-beacon";
-import { SectionHeader } from "@/components/ui/primitives";
 
 export default async function AllProjectsPage({
   searchParams,
@@ -35,20 +34,22 @@ export default async function AllProjectsPage({
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16">
       <AnalyticsBeacon eventType="PAGE_VIEW" path="/projects" />
 
-      <div className="space-y-4">
+      <div className="flex flex-col items-center space-y-4 text-center">
         <Link
           href={activeRole ? `/?role=${activeRole}` : "/"}
-          className="inline-flex min-h-11 items-center gap-1.5 text-small font-medium text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-10"
+          className="inline-flex min-h-9 items-center gap-1.5 self-start text-caption font-medium text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           {t.sections.backToHome}
         </Link>
-        <SectionHeader
-          as="h1"
-          eyebrow={locale === "en" ? "Portfolio" : "ผลงาน"}
-          title={t.sections.allProjectsTitle}
-          description={t.sections.projectsSubtitle}
-        />
+        <div className="space-y-1">
+          <p className="text-caption font-semibold uppercase tracking-wider text-primary">
+            {locale === "en" ? "Portfolio" : "ผลงาน"}
+          </p>
+          <h1 className="font-display text-h2 font-bold tracking-tight text-fg">
+            {t.sections.allProjectsTitle}
+          </h1>
+        </div>
       </div>
 
       <ProjectsShowcase

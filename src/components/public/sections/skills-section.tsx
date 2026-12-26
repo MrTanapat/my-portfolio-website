@@ -145,6 +145,8 @@ function TechIcon({
   );
 }
 
+const MIN_GROUP_ITEMS = 12;
+
 export function SkillsSection({
   categories,
   locale,
@@ -155,8 +157,19 @@ export function SkillsSection({
   activeRole: HiringRole | null;
 }) {
   const allSkills = categories.flatMap((cat) => cat.skills);
-  const items = buildMarqueeItems(allSkills);
-  if (items.length === 0) return null;
+  const allItems = buildMarqueeItems(allSkills);
+  if (allItems.length === 0) return null;
+
+  const filteredItems = activeRole
+    ? allItems.filter((item) => item.roles.includes(activeRole))
+    : allItems;
+  const displayItems = filteredItems.length > 0 ? filteredItems : allItems;
+
+  // Pad short filtered lists so each marquee group stays wider than the viewport.
+  const groupItems: MarqueeSkillItem[] = [];
+  while (groupItems.length < MIN_GROUP_ITEMS) {
+    groupItems.push(...displayItems);
+  }
 
   const t = getDictionary(locale);
   const activeRoleLabel = activeRole
@@ -164,27 +177,17 @@ export function SkillsSection({
     : null;
 
   const renderGroup = (prefix: string) =>
-    items.map((item) => {
-      const isMatch = activeRole ? item.roles.includes(activeRole) : false;
-
-      return (
-        <div
-          key={`${prefix}-${item.id}`}
-          title={item.label}
-          className={cn(
-            "mr-8 inline-flex shrink-0 items-center gap-2.5 rounded-pill px-3.5 py-2 text-small font-medium whitespace-nowrap transition-all duration-(--duration-fast) ease-emphasized hover:scale-105 sm:mr-10",
-            isMatch
-              ? "bg-match-soft text-fg"
-              : activeRole
-                ? "text-fg-muted opacity-40 hover:opacity-85"
-                : "text-fg-muted hover:text-fg"
-          )}
-        >
-          <TechIcon icon={item.icon} monochrome={item.monochrome} />
-          <span>{item.label}</span>
-        </div>
-      );
-    });
+    groupItems.map((item, idx) => (
+      <div
+        key={`${prefix}-${idx}-${item.id}`}
+        title={item.label}
+        aria-hidden={prefix === "a" && idx >= displayItems.length ? true : undefined}
+        className="mr-8 inline-flex shrink-0 items-center gap-2.5 rounded-pill px-3.5 py-2 text-small font-medium whitespace-nowrap text-fg-muted transition-all duration-(--duration-fast) ease-emphasized hover:scale-105 hover:text-fg sm:mr-10"
+      >
+        <TechIcon icon={item.icon} monochrome={item.monochrome} />
+        <span>{item.label}</span>
+      </div>
+    ));
 
   return (
     <section
@@ -197,12 +200,15 @@ export function SkillsSection({
         </p>
         {activeRoleLabel && (
           <span className="rounded-pill bg-match px-2.5 py-0.5 text-caption font-semibold text-match-fg">
-            {activeRoleLabel}
+            {activeRoleLabel} · {displayItems.length}
           </span>
         )}
       </div>
 
-      <div className="skills-marquee-mask flex w-full overflow-hidden py-1">
+      <div
+        key={activeRole ?? "all"}
+        className="skills-marquee-mask flex w-full overflow-hidden py-1"
+      >
         <div className="skills-marquee-group">{renderGroup("a")}</div>
         <div aria-hidden="true" className="skills-marquee-group">
           {renderGroup("b")}
