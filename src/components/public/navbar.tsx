@@ -161,81 +161,69 @@ export function PublicNavbar({
               ))}
             </nav>
 
-            <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
-              <div className="hidden items-center gap-2 lg:flex">
-                <LocaleSwitcher currentLocale={locale} />
-                <ThemeToggle />
-              </div>
-              <button
-                ref={toggleBtnRef}
-                type="button"
-                aria-label={open ? "Close menu" : "Open menu"}
-                aria-expanded={open}
-                aria-controls="mobile-nav-drawer"
-                onClick={() => setOpen((prev) => !prev)}
-                className={cn(
-                  "inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-border bg-surface text-fg transition-all duration-(--duration-fast) ease-emphasized hover:-translate-y-px hover:bg-surface-muted active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden",
-                  isScrolled ? "h-10 w-10 rounded-pill" : "rounded-control"
-                )}
-              >
-                {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </button>
+            <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex lg:ml-0">
+              <LocaleSwitcher currentLocale={locale} />
+              <ThemeToggle />
             </div>
           </div>
         </div>
       </header>
 
-      {/* Mobile Drawer rendered outside <header> so backdrop-blur doesn't trap position:fixed */}
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            aria-hidden="true"
-            className="fixed inset-0 bg-surface-inverse/40 backdrop-blur-xs dark:bg-canvas/70"
-            onClick={closeMenu}
-          />
+      {/* Mobile Floating Bottom Pill & Pop-up Menu (Dynamic Island style) */}
+      <div className="lg:hidden">
+        {/* Scrim */}
+        <div
+          aria-hidden="true"
+          onClick={closeMenu}
+          className={cn(
+            "fixed inset-0 z-40 bg-surface-inverse/35 backdrop-blur-xs transition-opacity duration-300 ease-emphasized motion-reduce:transition-none dark:bg-canvas/65",
+            open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+          )}
+        />
+
+        <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-xs -translate-x-1/2 flex-col items-center gap-2.5 pointer-events-none">
+          {/* Pop-up menu expanding smoothly upward out of the pill */}
           <div
             id="mobile-nav-drawer"
             ref={drawerRef}
             role="dialog"
             aria-modal="true"
+            aria-hidden={!open}
             aria-label="Mobile navigation"
-            className="fixed inset-y-0 right-0 flex w-full max-w-xs flex-col border-l border-border bg-surface p-4 shadow-overlay"
+            className={cn(
+              "w-full origin-bottom overflow-visible rounded-[1.5rem] border border-border/80 bg-surface/90 p-3 shadow-overlay backdrop-blur-xl",
+              "transition-[transform,opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              open
+                ? "visible pointer-events-auto translate-y-0 scale-100 opacity-100"
+                : "invisible pointer-events-none translate-y-3 scale-95 opacity-0"
+            )}
           >
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <span className="font-display text-body font-bold text-fg">
-                {brandName}
-              </span>
-              <button
-                type="button"
-                aria-label="Close menu"
-                onClick={closeMenu}
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-control border border-border text-fg hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <nav aria-label="Mobile navigation links" className="mt-4 flex flex-1 flex-col gap-1 overflow-y-auto">
+            <nav
+              aria-label="Mobile navigation links"
+              className="flex max-h-[55svh] flex-col gap-0.5 overflow-y-auto"
+            >
               {links.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
+                  tabIndex={open ? 0 : -1}
                   onClick={closeMenu}
-                  className="flex min-h-11 items-center rounded-control px-3 text-body font-medium text-fg transition-colors duration-(--duration-fast) hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="flex min-h-10 items-center rounded-control px-3 text-small font-medium text-fg transition-colors duration-(--duration-fast) hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   {item.label}
                 </Link>
               ))}
             </nav>
 
-            <div className="mt-auto border-t border-border pt-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex flex-col gap-1.5">
+            <div className="mt-2.5 border-t border-border pt-3">
+              <div className="flex items-center justify-between gap-3 px-1">
+                <div className="flex flex-col gap-1">
                   <span className="text-caption font-medium text-fg-muted">
                     {locale === "en" ? "Language" : "ภาษา"}
                   </span>
                   <LocaleSwitcher currentLocale={locale} variant="dropdown" dropUp />
                 </div>
-                <div className="flex flex-col items-end gap-1.5">
+                <div className="flex flex-col items-end gap-1">
                   <span className="text-caption font-medium text-fg-muted">
                     {locale === "en" ? "Theme" : "ธีม"}
                   </span>
@@ -244,8 +232,37 @@ export function PublicNavbar({
               </div>
             </div>
           </div>
+
+          {/* Floating Bottom Trigger Pill */}
+          <button
+            ref={toggleBtnRef}
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-nav-drawer"
+            onClick={() => setOpen((prev) => !prev)}
+            className={cn(
+              "pointer-events-auto inline-flex h-11 cursor-pointer items-center gap-2 rounded-[1.75rem] border px-5 text-small font-semibold shadow-overlay backdrop-blur-xl",
+              "transition-all duration-(--duration-fast) ease-emphasized hover:scale-[1.03] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+              open
+                ? "border-border-strong bg-surface text-fg"
+                : "border-border/80 bg-surface/80 text-fg"
+            )}
+          >
+            {open ? (
+              <>
+                <X className="h-4 w-4" aria-hidden="true" />
+                <span>{locale === "en" ? "Close" : "ปิด"}</span>
+              </>
+            ) : (
+              <>
+                <Menu className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>{locale === "en" ? "Menu" : "เมนู"}</span>
+              </>
+            )}
+          </button>
         </div>
-      )}
+      </div>
     </>
   );
 }

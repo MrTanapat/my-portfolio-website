@@ -14,7 +14,7 @@ export function PublicFooter({
   const t = getDictionary(locale);
 
   return (
-    <footer className="border-t border-border bg-surface py-10">
+    <footer className="border-t border-border bg-surface py-10 pb-24 lg:pb-10">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
         <div className="text-center sm:text-left">
           <p className="font-display text-small font-semibold text-fg">
