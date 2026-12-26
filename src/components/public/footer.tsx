@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Github, Globe, Linkedin, Lock, Twitter } from "lucide-react";
+import { Github, Globe, Linkedin, Twitter } from "lucide-react";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
 export function PublicFooter({
@@ -14,23 +13,25 @@ export function PublicFooter({
   const t = getDictionary(locale);
 
   return (
-    <footer className="border-t border-border bg-surface py-10 pb-24 lg:pb-10">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
+    <footer className="border-t border-border bg-surface py-8 pb-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] lg:py-8">
+      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
         <div className="text-center sm:text-left">
-          <p className="font-display text-small font-semibold text-fg">
+          <p className="font-display text-caption font-semibold text-fg sm:text-small">
             © {new Date().getFullYear()} {fullName}
           </p>
-          <p className="text-caption text-fg-muted">{t.footer.rights}</p>
+          <p className="hidden text-caption text-fg-muted sm:block">
+            {t.footer.rights}
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="hidden flex-wrap items-center justify-center gap-1 sm:flex">
           {socialLinks.github && (
             <a
               href={socialLinks.github}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <Github className="h-4 w-4" />
             </a>
@@ -41,7 +42,7 @@ export function PublicFooter({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <Linkedin className="h-4 w-4" />
             </a>
@@ -52,7 +53,7 @@ export function PublicFooter({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="X / Twitter"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <Twitter className="h-4 w-4" />
             </a>
@@ -63,20 +64,11 @@ export function PublicFooter({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Website"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <Globe className="h-4 w-4" />
             </a>
           )}
-
-          <Link
-            href="/admin"
-            title="Admin CMS"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-border px-3 text-caption font-medium text-fg-muted transition-colors duration-(--duration-fast) hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-          >
-            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.nav.admin}
-          </Link>
         </div>
       </div>
     </footer>
