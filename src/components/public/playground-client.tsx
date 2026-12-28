@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 import {
   Check,
   CheckCircle2,
@@ -136,10 +137,15 @@ export function PlaygroundClient({ locale }: { locale: Locale }) {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
+      toast.success(
+        locale === "en" ? "Copied to clipboard" : "คัดลอกเรียบร้อยแล้ว"
+      );
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopiedKey(null), 1800);
     } catch {
-      // Ignore clipboard failures on restricted contexts
+      toast.error(
+        locale === "en" ? "Could not copy" : "ไม่สามารถคัดลอกได้"
+      );
     }
   };
 

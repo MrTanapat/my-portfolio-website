@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import type { Profile, Skill, SkillCategory } from "@prisma/client";
 import { Plus, Save, Trash2, Loader2, CheckCircle2 } from "lucide-react";
 import {
@@ -13,6 +14,7 @@ import {
 } from "@/actions/admin";
 import { MediaUploader } from "@/components/admin/media-uploader";
 import { RoleMultiSelect } from "@/components/admin/role-multi-select";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   CATEGORY_COLOR_LABELS,
   getCategoryColorClass,
@@ -43,6 +45,11 @@ export function ProfileSkillsManager({
   initialProfile: Profile | null;
   initialCategories: CategoryWithSkills[];
 }) {
+  const [confirmCat, setConfirmCat] = React.useState<{
+    id: string;
+    label: string;
+  } | null>(null);
+  const [deletingCat, setDeletingCat] = React.useState(false);
   const router = useRouter();
   const social = (initialProfile?.socialLinks ?? {}) as Record<string, string>;
 
@@ -668,12 +675,9 @@ export function ProfileSkillsManager({
                   </button>
                   <button
                     type="button"
-                    onClick={async () => {
-                      if (!confirm(`ลบหมวดหมู่ "${cat.nameTh}" และทักษะข้างในทั้งหมด?`))
-                        return;
-                      await deleteSkillCategoryAction(cat.id);
-                      router.refresh();
-                    }}
+                    onClick={() =>
+                      setConfirmCat({ id: cat.id, label: cat.nameTh })
+                    }
                     className="text-fg-muted hover:text-danger p-1 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -741,6 +745,33 @@ export function ProfileSkillsManager({
           ))}
         </div>
       </Card>
+
+      <ConfirmDialog
+        open={Boolean(confirmCat)}
+        title="ยืนยันการลบหมวดหมู่ทักษะ"
+        description={
+          confirmCat
+            ? `ต้องการลบหมวดหมู่ "${confirmCat.label}" และทักษะข้างในทั้งหมดใช่ไหมครับ?`
+            : undefined
+        }
+        confirmLabel="ลบหมวดหมู่"
+        loading={deletingCat}
+        onCancel={() => setConfirmCat(null)}
+        onConfirm={async () => {
+          if (!confirmCat) return;
+          setDeletingCat(true);
+          try {
+            await deleteSkillCategoryAction(confirmCat.id);
+            toast.success("ลบหมวดหมู่แล้ว");
+            setConfirmCat(null);
+            router.refresh();
+          } catch {
+            toast.error("ลบหมวดหมู่ไม่สำเร็จ");
+          } finally {
+            setDeletingCat(false);
+          }
+        }}
+      />
     </div>
   );
 }

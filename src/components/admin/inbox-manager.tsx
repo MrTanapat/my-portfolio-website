@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import type { ContactMessage, MessageStatus } from "@prisma/client";
 import {
   Archive,
@@ -16,6 +17,7 @@ import {
 } from "@/actions/admin";
 import { Badge, Button, Card } from "@/components/ui/primitives";
 import { formatDate } from "@/lib/utils";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function InboxManager({
   initialMessages,
@@ -24,6 +26,11 @@ export function InboxManager({
 }) {
   const router = useRouter();
   const [filter, setFilter] = React.useState<"ALL" | MessageStatus>("ALL");
+  const [confirmTarget, setConfirmTarget] = React.useState<{
+    id: string;
+    label: string;
+  } | null>(null);
+  const [deleting, setDeleting] = React.useState(false);
 
   const filtered =
     filter === "ALL"
@@ -151,11 +158,9 @@ export function InboxManager({
                   <button
                     type="button"
                     aria-label={`ลบข้อความจาก ${msg.name}`}
-                    onClick={async () => {
-                      if (!confirm(`ลบข้อความจาก "${msg.name}"?`)) return;
-                      await deleteContactMessageAction(msg.id);
-                      router.refresh();
-                    }}
+                    onClick={() =>
+                      setConfirmTarget({ id: msg.id, label: msg.name })
+                    }
                     className="p-1.5 text-fg-muted hover:text-danger cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -170,6 +175,33 @@ export function InboxManager({
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmTarget)}
+        title="ยืนยันการลบข้อความ"
+        description={
+          confirmTarget
+            ? `ต้องการลบข้อความจาก "${confirmTarget.label}" ใช่ไหมครับ?`
+            : undefined
+        }
+        confirmLabel="ลบข้อความ"
+        loading={deleting}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={async () => {
+          if (!confirmTarget) return;
+          setDeleting(true);
+          try {
+            await deleteContactMessageAction(confirmTarget.id);
+            toast.success("ลบข้อความแล้ว");
+            setConfirmTarget(null);
+            router.refresh();
+          } catch {
+            toast.error("ลบข้อความไม่สำเร็จ");
+          } finally {
+            setDeleting(false);
+          }
+        }}
+      />
     </div>
   );
 }

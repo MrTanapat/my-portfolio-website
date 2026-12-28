@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 import {
   Check,
   CheckCircle2,
@@ -133,10 +134,18 @@ export function ContactSection({
     try {
       await navigator.clipboard.writeText(email);
       setCopied(true);
+      toast.success(
+        locale === "en" ? "Email copied to clipboard" : "คัดลอกอีเมลแล้ว"
+      );
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopyError(true);
+      toast.error(
+        locale === "en"
+          ? "Could not copy automatically"
+          : "คัดลอกอัตโนมัติไม่สำเร็จ"
+      );
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopyError(false), 2500);
     }
@@ -156,12 +165,17 @@ export function ContactSection({
       });
       const json = (await res.json()) as { ok: boolean; error?: string };
       if (!json.ok) {
+        const msg = json.error || t.sections.sendError;
         setStatus("error");
-        setErrorText(json.error || t.sections.sendError);
+        setErrorText(msg);
+        toast.error(msg);
         return;
       }
       setStatus("success");
       setSelectedTopicId(null);
+      toast.success(
+        locale === "en" ? "Message sent!" : "ส่งข้อความเรียบร้อยครับ!"
+      );
       setForm({
         name: "",
         email: "",
@@ -172,6 +186,7 @@ export function ContactSection({
     } catch {
       setStatus("error");
       setErrorText(t.sections.sendError);
+      toast.error(t.sections.sendError);
     } finally {
       setSending(false);
     }
