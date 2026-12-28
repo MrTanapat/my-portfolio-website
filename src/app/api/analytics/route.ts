@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { trackAnalyticsEvent } from "@/lib/logger";
-import { extractClientIp } from "@/lib/utils";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { extractClientIp, hashIp } from "@/lib/utils";
+
+const ANALYTICS_RATE_LIMIT_MAX = 60;
+const ANALYTICS_RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
 
 const analyticsPayloadSchema = z.object({
   eventType: z.enum([
@@ -18,13 +22,30 @@ const analyticsPayloadSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    const ipAddress = extractClientIp(request.headers);
+    const ipHashVal = await hashIp(ipAddress);
+    const limit = checkRateLimit(
+      `analytics:${ipHashVal}`,
+      ANALYTICS_RATE_LIMIT_MAX,
+      ANALYTICS_RATE_LIMIT_WINDOW_MS
+    );
+
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { ok: false },
+        {
+          status: 429,
+          headers: { "Retry-After": String(limit.retryAfterSec) },
+        }
+      );
+    }
+
     const body = await request.json();
     const parsed = analyticsPayloadSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ ok: false }, { status: 400 });
     }
 
-    const ipAddress = extractClientIp(request.headers);
     const userAgent = request.headers.get("user-agent") || "";
 
     await trackAnalyticsEvent({

@@ -23,7 +23,20 @@ export interface SectionVisibility {
 const getCachedSiteContextData = unstable_cache(
   async () => {
     const [config, profile] = await Promise.all([
-      prisma.siteConfig.findUnique({ where: { id: "default" } }),
+      prisma.siteConfig.findUnique({
+        where: { id: "default" },
+        select: {
+          id: true,
+          maintenanceMode: true,
+          maintenanceMessageTh: true,
+          maintenanceMessageEn: true,
+          defaultLocale: true,
+          defaultTheme: true,
+          sectionVisibility: true,
+          seoDefaults: true,
+          enableVisitorTracking: true,
+        },
+      }),
       prisma.profile.findUnique({ where: { id: "default" } }),
     ]);
     return { config, profile };

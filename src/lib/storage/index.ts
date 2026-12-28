@@ -406,6 +406,16 @@ export async function uploadMediaFile(params: {
   });
 }
 
+const LOCAL_UPLOADS_ROOT = path.resolve(process.cwd(), "public", "uploads");
+
+function resolveLocalMediaPath(localPath: string): string | null {
+  const resolved = path.resolve(process.cwd(), localPath);
+  if (!resolved.startsWith(LOCAL_UPLOADS_ROOT + path.sep)) {
+    return null;
+  }
+  return resolved;
+}
+
 export async function fetchMediaContent(assetId: string): Promise<{
   buffer: Buffer;
   mimeType: string;
@@ -437,7 +447,8 @@ export async function fetchMediaContent(assetId: string): Promise<{
   }
 
   if (asset.provider === StorageProviderType.LOCAL && asset.localPath) {
-    const absPath = path.join(process.cwd(), asset.localPath);
+    const absPath = resolveLocalMediaPath(asset.localPath);
+    if (!absPath) return null;
     const buffer = await readFile(absPath);
     return {
       buffer,
@@ -473,8 +484,10 @@ export async function deleteMediaAsset(assetId: string) {
       console.warn("[Google Drive Delete Warning]", err);
     }
   } else if (asset.provider === StorageProviderType.LOCAL && asset.localPath) {
-    const absPath = path.join(process.cwd(), asset.localPath);
-    await unlink(absPath).catch(() => null);
+    const absPath = resolveLocalMediaPath(asset.localPath);
+    if (absPath) {
+      await unlink(absPath).catch(() => null);
+    }
   }
 
   await prisma.mediaAsset.delete({ where: { id: assetId } });

@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import {
@@ -22,6 +23,13 @@ interface GitHubEmailResponse {
   verified: boolean;
 }
 
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
@@ -34,7 +42,7 @@ export async function GET(request: NextRequest) {
 
   const pkceData = await decryptPkceCookie(pkceToken);
 
-  if (!code || !state || !pkceData || pkceData.state !== state) {
+  if (!code || !state || !pkceData || !safeEqual(pkceData.state, state)) {
     return NextResponse.redirect(
       new URL("/admin/login?error=InvalidOAuthState", request.url)
     );
@@ -117,8 +125,13 @@ export async function GET(request: NextRequest) {
         ghUser.login.toLowerCase() === allowedGithubUser
     );
 
-    // Strict Single-Admin Allowlist check
-    if (!emailMatches && !idMatches && !usernameMatches) {
+    // Strict Single-Admin Allowlist check:
+    // Once githubId is bound, rely strictly on the immutable numeric ID.
+    const isAuthorized = admin.githubId
+      ? idMatches
+      : emailMatches || usernameMatches;
+
+    if (!isAuthorized) {
       await logAudit({
         action: "LOGIN_OAUTH_DENIED",
         entityType: "AdminUser",

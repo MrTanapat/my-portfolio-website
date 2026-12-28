@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAdminSession, isGitHubOAuthConfigured } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { LoginForm } from "@/components/admin/login-form";
+import { safeRedirectPath } from "@/lib/utils";
 
 export default async function AdminLoginPage({
   searchParams,
@@ -40,7 +41,7 @@ export default async function AdminLoginPage({
           allowPasswordLogin={allowPasswordLogin}
           githubEnabled={githubEnabled}
           oauthError={params.error}
-          redirectTo={params.from || "/admin"}
+          redirectTo={safeRedirectPath(params.from, "/admin")}
         />
       </div>
     </div>

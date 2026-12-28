@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Github, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { Button, Card, Field, Input } from "@/components/ui/primitives";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { cn } from "@/lib/utils";
+import { cn, safeRedirectPath } from "@/lib/utils";
 
 const OAUTH_ERROR_MAP: Record<string, string> = {
   AccessDenied:
@@ -69,7 +69,7 @@ export function LoginForm({
         toast.error(msg);
         return;
       }
-      router.push(redirectTo);
+      router.push(safeRedirectPath(redirectTo, "/admin"));
       router.refresh();
     } catch {
       const msg = "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้";
