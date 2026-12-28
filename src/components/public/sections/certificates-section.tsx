@@ -1,6 +1,8 @@
+import Image from "next/image";
 import type { Certificate } from "@prisma/client";
 import { Award, ExternalLink } from "lucide-react";
 import { getDictionary, localize, type Locale } from "@/lib/i18n";
+import { isUnoptimizedImageUrl } from "@/lib/image";
 import { formatMonthYear } from "@/lib/utils";
 import { Card, SectionHeader } from "@/components/ui/primitives";
 
@@ -39,12 +41,16 @@ export function CertificatesSection({
               >
                 <div>
                   {cert.imageUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={cert.imageUrl}
-                      alt={title}
-                      className="h-44 w-full border-b border-border object-cover"
-                    />
+                    <div className="relative h-44 w-full overflow-hidden border-b border-border bg-surface-muted">
+                      <Image
+                        src={cert.imageUrl}
+                        alt={title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        unoptimized={isUnoptimizedImageUrl(cert.imageUrl)}
+                        className="object-cover"
+                      />
+                    </div>
                   )}
                   <div className="p-6">
                     <div className="flex items-center gap-2 text-caption font-semibold text-primary">

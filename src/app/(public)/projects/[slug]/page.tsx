@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ContentStatus } from "@prisma/client";
 import { ArrowLeft, ExternalLink, Github } from "lucide-react";
@@ -8,6 +9,7 @@ import { getAdminSession } from "@/lib/auth";
 import { getPublicSiteContext } from "@/lib/public-data";
 import { HIRING_ROLE_LABELS, isHiringRole } from "@/lib/hiring-lens";
 import { getDictionary, localize } from "@/lib/i18n";
+import { isUnoptimizedImageUrl } from "@/lib/image";
 import { Badge, Card, Tag } from "@/components/ui/primitives";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
 import { AnalyticsBeacon } from "@/components/public/analytics-beacon";
@@ -139,11 +141,15 @@ export default async function ProjectCaseStudyPage({
       </div>
 
       {project.coverImageUrl && (
-        <div className="overflow-hidden rounded-panel border border-border shadow-raised">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+        <div className="overflow-hidden rounded-panel border border-border bg-surface-muted shadow-raised">
+          <Image
             src={project.coverImageUrl}
             alt={title}
+            width={1200}
+            height={675}
+            priority
+            sizes="(max-width: 768px) 100vw, 960px"
+            unoptimized={isUnoptimizedImageUrl(project.coverImageUrl)}
             className="max-h-[460px] w-full object-cover"
           />
         </div>

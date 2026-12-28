@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ContentStatus } from "@prisma/client";
 import { ArrowLeft, Calendar, Clock } from "lucide-react";
@@ -7,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 import { getPublicSiteContext } from "@/lib/public-data";
 import { getDictionary, localize } from "@/lib/i18n";
+import { isUnoptimizedImageUrl } from "@/lib/image";
 import { formatDate } from "@/lib/utils";
 import { Badge, Card } from "@/components/ui/primitives";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
@@ -113,11 +115,15 @@ export default async function BlogPostReaderPage({
       </div>
 
       {post.coverImageUrl && (
-        <div className="overflow-hidden rounded-panel border border-border shadow-raised">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+        <div className="overflow-hidden rounded-panel border border-border bg-surface-muted shadow-raised">
+          <Image
             src={post.coverImageUrl}
             alt={title}
+            width={1200}
+            height={675}
+            priority
+            sizes="(max-width: 768px) 100vw, 800px"
+            unoptimized={isUnoptimizedImageUrl(post.coverImageUrl)}
             className="max-h-[420px] w-full object-cover"
           />
         </div>

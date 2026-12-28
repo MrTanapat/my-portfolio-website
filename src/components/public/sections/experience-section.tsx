@@ -1,7 +1,9 @@
+import Image from "next/image";
 import type { Experience } from "@prisma/client";
 import { Briefcase, Calendar, GraduationCap } from "lucide-react";
 import { HIRING_ROLE_LABELS, type HiringRole } from "@/lib/hiring-lens";
 import { getDictionary, localize, type Locale } from "@/lib/i18n";
+import { isUnoptimizedImageUrl } from "@/lib/image";
 import { formatMonthYear, cn } from "@/lib/utils";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
 import { Badge, Card, SectionHeader, Tag } from "@/components/ui/primitives";
@@ -64,10 +66,12 @@ export function ExperienceSection({
                   )}
                 >
                   {exp.logoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                       src={exp.logoUrl}
                       alt={org}
+                      width={48}
+                      height={48}
+                      unoptimized={isUnoptimizedImageUrl(exp.logoUrl)}
                       className="h-full w-full object-contain"
                     />
                   ) : exp.type === "EDUCATION" ? (
