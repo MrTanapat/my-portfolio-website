@@ -1,3 +1,5 @@
+"use client";
+
 import type { Skill, SkillCategory } from "@prisma/client";
 import { Workflow } from "lucide-react";
 import {
@@ -26,6 +28,7 @@ import {
 } from "simple-icons";
 import { HIRING_ROLE_LABELS, type HiringRole } from "@/lib/hiring-lens";
 import { getDictionary, type Locale } from "@/lib/i18n";
+import { useOptionalHiringLens } from "@/components/public/hiring-lens-provider";
 import { cn } from "@/lib/utils";
 
 type CategoryWithSkills = SkillCategory & { skills: Skill[] };
@@ -150,12 +153,14 @@ const MIN_GROUP_ITEMS = 12;
 export function SkillsSection({
   categories,
   locale,
-  activeRole,
+  activeRole: initialActiveRole,
 }: {
   categories: CategoryWithSkills[];
   locale: Locale;
   activeRole: HiringRole | null;
 }) {
+  const lensCtx = useOptionalHiringLens();
+  const activeRole = lensCtx ? lensCtx.activeRole : initialActiveRole;
   const allSkills = categories.flatMap((cat) => cat.skills);
   const allItems = buildMarqueeItems(allSkills);
   if (allItems.length === 0) return null;

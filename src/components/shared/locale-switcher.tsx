@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Globe } from "lucide-react";
 import { setLocaleAction } from "@/actions/locale";
 import type { Locale } from "@/lib/i18n";
@@ -22,6 +23,7 @@ export function LocaleSwitcher({
   dropUp?: boolean;
   className?: string;
 }) {
+  const router = useRouter();
   const [isPending, startTransition] = React.useTransition();
   const [open, setOpen] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -32,6 +34,7 @@ export function LocaleSwitcher({
     if (next === currentLocale) return;
     startTransition(async () => {
       await setLocaleAction(next);
+      router.refresh();
     });
   };
 

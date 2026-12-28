@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import type { Experience } from "@prisma/client";
 import { Briefcase, Calendar, GraduationCap } from "lucide-react";
@@ -6,17 +8,20 @@ import { getDictionary, localize, type Locale } from "@/lib/i18n";
 import { isUnoptimizedImageUrl } from "@/lib/image";
 import { formatMonthYear, cn } from "@/lib/utils";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
+import { useOptionalHiringLens } from "@/components/public/hiring-lens-provider";
 import { Badge, Card, SectionHeader, Tag } from "@/components/ui/primitives";
 
 export function ExperienceSection({
   experiences,
   locale,
-  activeRole,
+  activeRole: initialActiveRole,
 }: {
   experiences: Experience[];
   locale: Locale;
   activeRole: HiringRole | null;
 }) {
+  const lensCtx = useOptionalHiringLens();
+  const activeRole = lensCtx ? lensCtx.activeRole : initialActiveRole;
   if (experiences.length === 0) return null;
   const t = getDictionary(locale);
   const activeRoleLabel = activeRole

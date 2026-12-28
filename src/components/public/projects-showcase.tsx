@@ -16,13 +16,14 @@ import {
 import { HIRING_ROLE_LABELS, type HiringRole } from "@/lib/hiring-lens";
 import { getDictionary, localize, type Locale } from "@/lib/i18n";
 import { isUnoptimizedImageUrl } from "@/lib/image";
+import { useOptionalHiringLens } from "@/components/public/hiring-lens-provider";
 import { Badge, Card, Tag } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
 export function ProjectsShowcase({
   projects,
   locale,
-  activeRole = null,
+  activeRole: initialActiveRole = null,
   showFilter = true,
   maxItems,
 }: {
@@ -32,6 +33,8 @@ export function ProjectsShowcase({
   showFilter?: boolean;
   maxItems?: number;
 }) {
+  const lensCtx = useOptionalHiringLens();
+  const activeRole = lensCtx ? lensCtx.activeRole : initialActiveRole;
   const t = getDictionary(locale);
   const [activeTech, setActiveTech] = React.useState<string>("ALL");
   const [filtersOpen, setFiltersOpen] = React.useState<boolean>(false);
