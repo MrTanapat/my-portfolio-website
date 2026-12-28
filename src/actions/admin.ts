@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { ContentStatus, MessageStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ARGON2_OPTIONS, requireAdmin } from "@/lib/auth";
@@ -22,6 +22,7 @@ import {
 } from "@/lib/validations";
 
 function revalidateAllPublicAndAdmin() {
+  revalidateTag("public-data");
   revalidatePath("/", "layout");
   revalidatePath("/projects", "page");
   revalidatePath("/blog", "page");

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 import { UploadCloud, Link2, Loader2, ExternalLink, X } from "lucide-react";
 import { Button, Input, Label } from "@/components/ui/primitives";
 import type { MediaFolder } from "@/lib/storage/folders";
@@ -43,13 +44,18 @@ export function MediaUploader({
       };
 
       if (!json.ok || !json.asset) {
-        setError(json.error || "อัปโหลดไฟล์ไม่สำเร็จ");
+        const msg = json.error || "อัปโหลดไฟล์ไม่สำเร็จ";
+        setError(msg);
+        toast.error(msg);
         return;
       }
 
       onChange(json.asset.url);
+      toast.success(`อัปโหลด "${file.name}" เรียบร้อยแล้ว`);
     } catch {
-      setError("เชื่อมต่อระบบอัปโหลดไม่ได้");
+      const msg = "เชื่อมต่อระบบอัปโหลดไม่ได้";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

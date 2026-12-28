@@ -30,13 +30,19 @@ export default async function AdminLoginPage({
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12 text-fg">
-      <LoginForm
-        allowPasswordLogin={allowPasswordLogin}
-        githubEnabled={githubEnabled}
-        oauthError={params.error}
-        redirectTo={params.from || "/admin"}
+    <div className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-canvas px-4 py-8 text-fg">
+      <div
+        aria-hidden="true"
+        className="hero-dot-grid-base pointer-events-none absolute inset-0"
       />
+      <div className="relative z-10 w-full max-w-sm sm:max-w-md">
+        <LoginForm
+          allowPasswordLogin={allowPasswordLogin}
+          githubEnabled={githubEnabled}
+          oauthError={params.error}
+          redirectTo={params.from || "/admin"}
+        />
+      </div>
     </div>
   );
 }

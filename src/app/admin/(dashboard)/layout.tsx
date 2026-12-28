@@ -3,7 +3,7 @@ import { MessageStatus } from "@prisma/client";
 import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isGoogleDriveConfigured } from "@/lib/storage";
-import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { AdminShell } from "@/components/admin/admin-shell";
 
 export default async function AdminDashboardLayout({
   children,
@@ -22,21 +22,13 @@ export default async function AdminDashboardLayout({
   const storageMode = isGoogleDriveConfigured() ? "GOOGLE_DRIVE" : "LOCAL";
 
   return (
-    <div
-      data-density="compact"
-      className="min-h-screen bg-canvas text-fg"
+    <AdminShell
+      adminName={session.name}
+      adminEmail={session.email}
+      unreadCount={unreadCount}
+      storageMode={storageMode}
     >
-      <AdminSidebar
-        adminName={session.name}
-        adminEmail={session.email}
-        unreadCount={unreadCount}
-        storageMode={storageMode}
-      />
-      <main className="lg:pl-(--sidebar-width)">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-          {children}
-        </div>
-      </main>
-    </div>
+      {children}
+    </AdminShell>
   );
 }

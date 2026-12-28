@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, MapPin } from "lucide-react";
 import { type HiringRole } from "@/lib/hiring-lens";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { ResumeDownloadButton } from "@/components/public/analytics-beacon";
+import { useOptionalHiringLens } from "@/components/public/hiring-lens-provider";
 import { cn } from "@/lib/utils";
 
 export interface RoleLensItem {
@@ -21,7 +21,7 @@ export interface RoleLensItem {
 export function HeroLensSection({
   locale,
   roleLenses,
-  activeRole,
+  activeRole: initialActiveRole,
   fullName,
   defaultHeadline,
   defaultSubheadline,
@@ -31,8 +31,8 @@ export function HeroLensSection({
   openToWorkText,
   yearsExperience,
   projectCount,
-  matchedProjectCount,
-  matchedSkillCount,
+  allSkillRoleLists,
+  allProjectRoleLists,
   showSkills,
   showProjects,
   showContact,
@@ -52,16 +52,24 @@ export function HeroLensSection({
   yearsExperience?: string | null;
   focusStack?: string[];
   projectCount: number;
-  matchedProjectCount: number;
-  matchedSkillCount: number;
+  allSkillRoleLists: string[][];
+  allProjectRoleLists: string[][];
   showSkills: boolean;
   showProjects: boolean;
   showContact: boolean;
 }) {
-  const router = useRouter();
-  const [isPending, startTransition] = React.useTransition();
+  const lensCtx = useOptionalHiringLens();
+  const activeRole = lensCtx ? lensCtx.activeRole : initialActiveRole;
   const sectionRef = React.useRef<HTMLElement>(null);
   const t = getDictionary(locale);
+
+  const matchedSkillCount = activeRole
+    ? allSkillRoleLists.filter((roles) => roles.includes(activeRole)).length
+    : allSkillRoleLists.length;
+
+  const matchedProjectCount = activeRole
+    ? allProjectRoleLists.filter((roles) => roles.includes(activeRole)).length
+    : allProjectRoleLists.length;
 
   React.useEffect(() => {
     const el = sectionRef.current;
@@ -134,16 +142,12 @@ export function HeroLensSection({
     : defaultSubheadline;
 
   const handleSelectRole = (role: HiringRole) => {
-    const nextUrl = activeRole === role ? "/" : `/?role=${role}`;
-    startTransition(() => {
-      router.replace(nextUrl, { scroll: false });
-    });
+    const nextRole = activeRole === role ? null : role;
+    lensCtx?.setActiveRole(nextRole);
   };
 
   const handleClearRole = () => {
-    startTransition(() => {
-      router.replace("/", { scroll: false });
-    });
+    lensCtx?.setActiveRole(null);
   };
 
   const lensPrompt =
@@ -208,10 +212,7 @@ export function HeroLensSection({
             <div
               role="group"
               aria-labelledby="hiring-lens-label"
-              className={cn(
-                "flex flex-wrap items-center justify-center gap-1.5 transition-opacity duration-(--duration-fast) sm:gap-2",
-                isPending && "opacity-70"
-              )}
+              className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
             >
               <button
                 type="button"
