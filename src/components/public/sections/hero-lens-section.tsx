@@ -302,7 +302,7 @@ export function HeroLensSection({
 
             {showProjects && (
               <a
-                href={activeRole ? `/?role=${activeRole}#projects` : "#projects"}
+                href="#projects"
                 className="inline-flex h-10 items-center justify-center gap-1.5 rounded-control px-3 text-caption font-semibold text-primary transition-colors duration-(--duration-fast) hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:h-(--button-height-lg) sm:px-4 sm:text-small"
               >
                 {t.hero.viewProjects}
