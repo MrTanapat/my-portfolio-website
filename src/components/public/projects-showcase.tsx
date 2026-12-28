@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { Project } from "@prisma/client";
 import {
   ArrowUpRight,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { HIRING_ROLE_LABELS, type HiringRole } from "@/lib/hiring-lens";
 import { getDictionary, localize, type Locale } from "@/lib/i18n";
+import { isUnoptimizedImageUrl } from "@/lib/image";
 import { Badge, Card, Tag } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
@@ -190,11 +192,13 @@ export function ProjectsShowcase({
                     className="relative block h-36 overflow-hidden bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     {project.coverImageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <Image
                         src={project.coverImageUrl}
                         alt={title}
-                        className="h-full w-full object-cover transition-transform duration-(--duration-slow) ease-emphasized group-hover:scale-105"
+                        fill
+                        sizes="(max-width: 640px) 78vw, (max-width: 1024px) 50vw, 33vw"
+                        unoptimized={isUnoptimizedImageUrl(project.coverImageUrl)}
+                        className="object-cover transition-transform duration-(--duration-slow) ease-emphasized group-hover:scale-105"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center px-4 text-center font-display text-small font-semibold text-fg-muted">

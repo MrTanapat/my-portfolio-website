@@ -62,6 +62,7 @@ export function PublicNavbar({
     { href: "/#projects", label: t.nav.projects, show: visibility.projects },
     { href: "/#certificates", label: t.nav.certificates, show: visibility.certificates },
     { href: "/blog", label: t.nav.blog, show: visibility.blog },
+    { href: "/playground", label: "Lab", show: true },
     { href: "/#contact", label: t.nav.contact, show: visibility.contact },
   ].filter((l) => l.show);
 

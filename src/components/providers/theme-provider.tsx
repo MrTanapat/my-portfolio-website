@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
+import { AppToaster } from "@/components/shared/app-toaster";
 
 export function ThemeProvider({
   children,
@@ -18,6 +19,7 @@ export function ThemeProvider({
       disableTransitionOnChange={false}
     >
       {children}
+      <AppToaster />
     </NextThemesProvider>
   );
 }

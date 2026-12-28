@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import type { Certificate } from "@prisma/client";
 import { Award, Edit3, ExternalLink, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 import {
@@ -19,6 +20,7 @@ import {
   ToggleSwitch,
 } from "@/components/ui/primitives";
 import { formatMonthYear } from "@/lib/utils";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const EMPTY_CERT = {
   id: "",
@@ -42,6 +44,11 @@ export function CertificatesManager({
 }) {
   const router = useRouter();
   const [editing, setEditing] = React.useState(false);
+  const [confirmTarget, setConfirmTarget] = React.useState<{
+    id: string;
+    label: string;
+  } | null>(null);
+  const [deleting, setDeleting] = React.useState(false);
   const [form, setForm] = React.useState(EMPTY_CERT);
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -303,11 +310,9 @@ export function CertificatesManager({
                 <button
                   type="button"
                   aria-label={`ลบใบรับรอง ${cert.titleTh}`}
-                  onClick={async () => {
-                    if (!confirm(`ลบใบรับรอง "${cert.titleTh}"?`)) return;
-                    await deleteCertificateAction(cert.id);
-                    router.refresh();
-                  }}
+                  onClick={() =>
+                    setConfirmTarget({ id: cert.id, label: cert.titleTh })
+                  }
                   className="p-1.5 text-fg-muted hover:text-danger cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -317,6 +322,33 @@ export function CertificatesManager({
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmTarget)}
+        title="ยืนยันการลบใบรับรอง"
+        description={
+          confirmTarget
+            ? `ต้องการลบใบรับรอง "${confirmTarget.label}" ใช่ไหมครับ?`
+            : undefined
+        }
+        confirmLabel="ลบใบรับรอง"
+        loading={deleting}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={async () => {
+          if (!confirmTarget) return;
+          setDeleting(true);
+          try {
+            await deleteCertificateAction(confirmTarget.id);
+            toast.success("ลบใบรับรองแล้ว");
+            setConfirmTarget(null);
+            router.refresh();
+          } catch {
+            toast.error("ลบใบรับรองไม่สำเร็จ");
+          } finally {
+            setDeleting(false);
+          }
+        }}
+      />
     </div>
   );
 }

@@ -1,22 +1,23 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-small font-medium transition-[color,background-color,border-color,opacity,transform] duration-(--duration-fast) ease-emphasized focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-small font-medium transition-[color,background-color,border-color,opacity,transform] duration-(--duration-fast) ease-emphasized focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 cursor-pointer",
   {
     variants: {
       variant: {
         primary:
-          "bg-primary-solid text-primary-solid-fg shadow-raised hover:bg-primary-solid-hover active:scale-[0.99]",
+          "bg-primary-solid text-primary-solid-fg shadow-raised hover:bg-primary-solid-hover active:scale-[0.97]",
         secondary:
-          "bg-surface-muted text-fg hover:bg-border-strong active:scale-[0.99]",
+          "bg-surface-muted text-fg hover:bg-border-strong active:scale-[0.97]",
         outline:
-          "border border-border-strong bg-transparent text-fg hover:bg-surface-muted active:scale-[0.99]",
+          "border border-border-strong bg-transparent text-fg hover:bg-surface-muted active:scale-[0.97]",
         ghost:
-          "bg-transparent text-fg-muted hover:bg-surface-muted hover:text-fg",
+          "bg-transparent text-fg-muted hover:bg-surface-muted hover:text-fg active:scale-[0.97]",
         destructive:
-          "bg-danger text-fg-inverse shadow-raised hover:opacity-90 active:scale-[0.99]",
+          "bg-danger text-fg-inverse shadow-raised hover:opacity-90 active:scale-[0.97]",
       },
       size: {
         sm: "h-(--button-height-sm) px-3 text-caption",
@@ -34,15 +35,27 @@ const buttonVariants = cva(
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {}
+    VariantProps<typeof buttonVariants> {
+  loading?: boolean;
+}
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, ...props }, ref) => (
+  (
+    { className, variant, size, loading = false, disabled, children, ...props },
+    ref
+  ) => (
     <button
       ref={ref}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
-    />
+    >
+      {loading && (
+        <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+      )}
+      {children}
+    </button>
   )
 );
 Button.displayName = "Button";

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import type { MediaAsset } from "@prisma/client";
 import {
   Check,
@@ -21,6 +22,7 @@ import {
   type MediaFolder,
 } from "@/lib/storage/folders";
 import { formatBytes, formatDate } from "@/lib/utils";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function MediaLibraryManager({
   initialAssets,
@@ -33,6 +35,11 @@ export function MediaLibraryManager({
   const [uploading, setUploading] = React.useState(false);
   const [targetFolder, setTargetFolder] = React.useState<MediaFolder>("media");
   const [error, setError] = React.useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = React.useState<{
+    id: string;
+    label: string;
+  } | null>(null);
+  const [deleting, setDeleting] = React.useState(false);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
 
@@ -202,12 +209,12 @@ export function MediaLibraryManager({
                     <button
                       type="button"
                       aria-label={`ลบไฟล์ ${asset.originalName}`}
-                      onClick={async () => {
-                        if (!confirm(`ลบไฟล์ "${asset.originalName}" ถาวร?`))
-                          return;
-                        await deleteMediaAssetAction(asset.id);
-                        router.refresh();
-                      }}
+                      onClick={() =>
+                        setConfirmTarget({
+                          id: asset.id,
+                          label: asset.originalName,
+                        })
+                      }
                       className="p-1.5 text-fg-muted hover:text-danger cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -219,6 +226,33 @@ export function MediaLibraryManager({
           })}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmTarget)}
+        title="ยืนยันการลบไฟล์ถาวร"
+        description={
+          confirmTarget
+            ? `ต้องการลบไฟล์ "${confirmTarget.label}" ถาวรใช่ไหมครับ?`
+            : undefined
+        }
+        confirmLabel="ลบไฟล์ถาวร"
+        loading={deleting}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={async () => {
+          if (!confirmTarget) return;
+          setDeleting(true);
+          try {
+            await deleteMediaAssetAction(confirmTarget.id);
+            toast.success("ลบไฟล์แล้ว");
+            setConfirmTarget(null);
+            router.refresh();
+          } catch {
+            toast.error("ลบไฟล์ไม่สำเร็จ");
+          } finally {
+            setDeleting(false);
+          }
+        }}
+      />
     </div>
   );
 }

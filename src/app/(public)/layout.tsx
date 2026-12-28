@@ -22,6 +22,40 @@ export default async function PublicSiteLayout({
       locale
     ) || "Tanapat Nukool";
   const socialLinks = (profile?.socialLinks ?? {}) as Record<string, string>;
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+  ).replace(/\/$/, "");
+  const headline =
+    localize(
+      profile as unknown as Record<string, unknown>,
+      "headline",
+      locale
+    ) || "Software Engineer";
+  const sameAs = [
+    socialLinks.github,
+    socialLinks.linkedin,
+    socialLinks.twitter,
+    socialLinks.website,
+  ].filter((url): url is string => Boolean(url && url.trim()));
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        name: fullName,
+        jobTitle: headline,
+        url: baseUrl,
+        ...(sameAs.length > 0 ? { sameAs } : {}),
+        ...(profile?.focusStack?.length ? { knowsAbout: profile.focusStack } : {}),
+      },
+      {
+        "@type": "WebSite",
+        name: fullName,
+        url: baseUrl,
+        inLanguage: ["th", "en"],
+      },
+    ],
+  };
 
   // Maintenance Mode Gating (Admin can still preview with top banner)
   if (config?.maintenanceMode && !adminSession) {
@@ -47,6 +81,12 @@ export default async function PublicSiteLayout({
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-fg">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {config?.maintenanceMode && adminSession && (
         <div className="border-b border-warning/30 bg-warning-soft px-4 py-2 text-center text-caption font-semibold text-warning">
           {locale === "en" ? (

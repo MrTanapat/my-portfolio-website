@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import type { AnalyticsEvent, AuditLog, SystemLog } from "@prisma/client";
 import {
   Activity,
@@ -14,6 +15,7 @@ import {
 import { pruneLogsAction } from "@/actions/admin";
 import { Badge, Button, Card } from "@/components/ui/primitives";
 import { formatDate } from "@/lib/utils";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function LogsViewer({
   auditLogs,
@@ -32,24 +34,25 @@ export function LogsViewer({
   );
   const [pruning, setPruning] = React.useState(false);
   const [pruneMsg, setPruneMsg] = React.useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = React.useState(false);
 
-  const handlePrune = async () => {
-    if (
-      !confirm(
-        `ต้องการล้าง Log ทั้งหมดที่เก่ากว่า ${retentionDays} วัน ตามค่า Retention Policy ใช่ไหมครับ?`
-      )
-    ) {
-      return;
-    }
+  const handlePrune = () => {
+    setConfirmOpen(true);
+  };
+
+  const executePrune = async () => {
     setPruning(true);
     setPruneMsg(null);
     const res = await pruneLogsAction(retentionDays);
     setPruning(false);
+    setConfirmOpen(false);
     if (res.ok && res.result) {
-      setPruneMsg(
-        `ล้าง Log เก่าสำเร็จ (Analytics: ${res.result.analyticsDeleted}, System: ${res.result.systemDeleted}, Audit: ${res.result.auditDeleted})`
-      );
+      const msg = `ล้าง Log เก่าสำเร็จ (Analytics: ${res.result.analyticsDeleted}, System: ${res.result.systemDeleted}, Audit: ${res.result.auditDeleted})`;
+      setPruneMsg(msg);
+      toast.success(msg);
       router.refresh();
+    } else {
+      toast.error("ล้าง Log ไม่สำเร็จ");
     }
   };
 
@@ -313,6 +316,16 @@ export function LogsViewer({
           </div>
         </Card>
       )}
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="ยืนยันการล้าง Log เก่า"
+        description={`ต้องการล้าง Log ทั้งหมดที่เก่ากว่า ${retentionDays} วัน ตามค่า Retention Policy ใช่ไหมครับ?`}
+        confirmLabel="ล้าง Log"
+        loading={pruning}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={executePrune}
+      />
     </div>
   );
 }

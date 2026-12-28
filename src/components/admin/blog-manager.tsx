@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { toast } from "sonner";
 import type { BlogPost } from "@prisma/client";
 import {
   Edit3,
@@ -26,6 +27,7 @@ import {
   ToggleSwitch,
 } from "@/components/ui/primitives";
 import { formatDate, slugify } from "@/lib/utils";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const EMPTY_POST = {
   id: "",
@@ -44,6 +46,11 @@ const EMPTY_POST = {
 
 export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
   const router = useRouter();
+  const [confirmTarget, setConfirmTarget] = React.useState<{
+    id: string;
+    label: string;
+  } | null>(null);
+  const [deleting, setDeleting] = React.useState(false);
   const [editing, setEditing] = React.useState(false);
   const [langTab, setLangTab] = React.useState<"th" | "en">("th");
   const [form, setForm] = React.useState(EMPTY_POST);
@@ -368,11 +375,9 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
               <button
                 type="button"
                 aria-label={`ลบบทความ ${post.titleTh}`}
-                onClick={async () => {
-                  if (!confirm(`ลบบทความ "${post.titleTh}"?`)) return;
-                  await deleteBlogPostAction(post.id);
-                  router.refresh();
-                }}
+                onClick={() =>
+                  setConfirmTarget({ id: post.id, label: post.titleTh })
+                }
                 className="p-1.5 text-fg-muted hover:text-danger cursor-pointer"
               >
                 <Trash2 className="h-4 w-4" />
@@ -381,6 +386,33 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
           </Card>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmTarget)}
+        title="ยืนยันการลบบทความ"
+        description={
+          confirmTarget
+            ? `ต้องการลบบทความ "${confirmTarget.label}" ใช่ไหมครับ?`
+            : undefined
+        }
+        confirmLabel="ลบบทความ"
+        loading={deleting}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={async () => {
+          if (!confirmTarget) return;
+          setDeleting(true);
+          try {
+            await deleteBlogPostAction(confirmTarget.id);
+            toast.success("ลบบทความแล้ว");
+            setConfirmTarget(null);
+            router.refresh();
+          } catch {
+            toast.error("ลบบทความไม่สำเร็จ");
+          } finally {
+            setDeleting(false);
+          }
+        }}
+      />
     </div>
   );
 }

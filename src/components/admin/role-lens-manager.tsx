@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import type { RoleLens } from "@prisma/client";
 import {
   CheckCircle2,
@@ -31,6 +32,7 @@ import {
   Textarea,
   ToggleSwitch,
 } from "@/components/ui/primitives";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const EMPTY_ROLE_FORM = {
   id: "",
@@ -57,6 +59,10 @@ export function RoleLensManager({
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = React.useState<{
+    id: string;
+    label: string;
+  } | null>(null);
 
   const openCreate = () => {
     setForm({ ...EMPTY_ROLE_FORM, sortOrder: initialRoles.length + 1 });
@@ -352,27 +358,9 @@ export function RoleLensManager({
                     variant="ghost"
                     disabled={deletingId === item.id}
                     aria-label={`ลบ role ${item.labelTh}`}
-                    onClick={async () => {
-                      if (!confirm(`ยืนยันลบ Role Lens "${item.labelTh}"?`)) {
-                        return;
-                      }
-                      setDeletingId(item.id);
-                      setError(null);
-                      setFeedback(null);
-                      try {
-                        const res = await deleteRoleLensAction(item.id);
-                        if (!res.ok) {
-                          setError(res.error || "ลบ Role Lens ไม่สำเร็จ");
-                        } else {
-                          setFeedback(`ลบ Role Lens "${item.labelTh}" เรียบร้อยแล้ว`);
-                          router.refresh();
-                        }
-                      } catch {
-                        setError("เกิดข้อผิดพลาดระหว่างลบ Role Lens");
-                      } finally {
-                        setDeletingId(null);
-                      }
-                    }}
+                    onClick={() =>
+                      setConfirmTarget({ id: item.id, label: item.labelTh })
+                    }
                   >
                     {deletingId === item.id ? (
                       <Loader2 className="h-4 w-4 animate-spin text-fg-muted" />
@@ -386,6 +374,45 @@ export function RoleLensManager({
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmTarget)}
+        title="ยืนยันการลบ Role Lens"
+        description={
+          confirmTarget
+            ? `ต้องการลบ Role Lens "${confirmTarget.label}" ใช่ไหมครับ?`
+            : undefined
+        }
+        confirmLabel="ลบ Role Lens"
+        loading={Boolean(confirmTarget && deletingId === confirmTarget.id)}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={async () => {
+          if (!confirmTarget) return;
+          setDeletingId(confirmTarget.id);
+          setError(null);
+          setFeedback(null);
+          try {
+            const res = await deleteRoleLensAction(confirmTarget.id);
+            if (!res.ok) {
+              const msg = res.error || "ลบ Role Lens ไม่สำเร็จ";
+              setError(msg);
+              toast.error(msg);
+            } else {
+              const msg = `ลบ Role Lens "${confirmTarget.label}" เรียบร้อยแล้ว`;
+              setFeedback(msg);
+              toast.success(msg);
+              setConfirmTarget(null);
+              router.refresh();
+            }
+          } catch {
+            const msg = "เกิดข้อผิดพลาดระหว่างลบ Role Lens";
+            setError(msg);
+            toast.error(msg);
+          } finally {
+            setDeletingId(null);
+          }
+        }}
+      />
     </div>
   );
 }
