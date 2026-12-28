@@ -72,7 +72,11 @@ export function formatMonthYear(
 }
 
 export async function hashIp(ip: string): Promise<string> {
-  const salt = process.env.AUTH_SECRET?.slice(0, 16) || "portfolio-salt";
+  const authSecret = process.env.AUTH_SECRET;
+  if (!authSecret && process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET must be set in production for IP hashing.");
+  }
+  const salt = authSecret?.slice(0, 16) || "dev-only-portfolio-salt";
   const encoder = new TextEncoder();
   const data = encoder.encode(`${ip}:${salt}`);
   const digest = await crypto.subtle.digest("SHA-256", data);
@@ -80,6 +84,25 @@ export async function hashIp(ip: string): Promise<string> {
     .slice(0, 8)
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
+}
+
+export function safeRedirectPath(
+  raw: string | undefined | null,
+  fallback = "/admin"
+): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  // Allow only single-slash relative internal paths (block //evil.com, /\evil.com, https://...)
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/\\") ||
+    trimmed.includes("\r") ||
+    trimmed.includes("\n")
+  ) {
+    return fallback;
+  }
+  return trimmed;
 }
 
 export function extractClientIp(headers: Headers): string {

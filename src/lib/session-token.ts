@@ -11,10 +11,21 @@ export interface AdminSessionPayload {
   provider: "password" | "github";
 }
 
+const DEV_FALLBACK_SECRET =
+  "dev-only-insecure-secret-change-auth-secret-32b";
+
 async function getEncryptionKey(): Promise<Uint8Array> {
-  const secret =
-    process.env.AUTH_SECRET ||
-    "fallback-dev-only-secret-must-be-at-least-32-bytes-long";
+  const secret = process.env.AUTH_SECRET;
+  if (!secret || secret.length < 32) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "AUTH_SECRET must be set and at least 32 characters in production."
+      );
+    }
+    const fallback = new TextEncoder().encode(DEV_FALLBACK_SECRET);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", fallback);
+    return new Uint8Array(hashBuffer);
+  }
   const encoded = new TextEncoder().encode(secret);
   const hashBuffer = await crypto.subtle.digest("SHA-256", encoded);
   return new Uint8Array(hashBuffer);

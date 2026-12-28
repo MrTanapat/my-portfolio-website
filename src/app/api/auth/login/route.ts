@@ -1,10 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
+import { LogLevel } from "@prisma/client";
 import { authenticateWithPassword } from "@/lib/auth";
 import { loginSchema } from "@/lib/validations";
-import { extractClientIp } from "@/lib/utils";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { logSystem } from "@/lib/logger";
+import { extractClientIp, hashIp } from "@/lib/utils";
+
+const LOGIN_RATE_LIMIT_MAX = 10;
+const LOGIN_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
 export async function POST(request: NextRequest) {
   try {
+    const ipAddress = extractClientIp(request.headers);
+    const ipHashVal = await hashIp(ipAddress);
+    const limit = checkRateLimit(
+      `login:${ipHashVal}`,
+      LOGIN_RATE_LIMIT_MAX,
+      LOGIN_RATE_LIMIT_WINDOW_MS
+    );
+
+    if (!limit.allowed) {
+      await logSystem({
+        level: LogLevel.WARN,
+        source: "api.auth.login.ratelimit",
+        message: "บล็อกการพยายามเข้าสู่ระบบถี่เกินกำหนดจาก IP เดียวกัน",
+        metadata: { ipHash: ipHashVal },
+      });
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "คุณพยายามเข้าสู่ระบบถี่เกินกำหนด กรุณารอสักครู่แล้วลองใหม่อีกครั้ง",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(limit.retryAfterSec) },
+        }
+      );
+    }
+
     const body = await request.json();
     const parsed = loginSchema.safeParse(body);
 
@@ -18,7 +51,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const ipAddress = extractClientIp(request.headers);
     const userAgent = request.headers.get("user-agent") || "unknown";
 
     const result = await authenticateWithPassword({
