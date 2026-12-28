@@ -3,6 +3,61 @@ import { HIRING_ROLES, SKILL_CATEGORY_COLORS } from "@/lib/hiring-lens";
 
 const rolesSchema = z.array(z.enum(HIRING_ROLES)).default([]);
 
+export function isSafeUrlOrRelative(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  if (
+    trimmed.startsWith("/") &&
+    !trimmed.startsWith("//") &&
+    !trimmed.startsWith("/\\")
+  ) {
+    return true;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function isValidDiscordWebhookUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  try {
+    const parsed = new URL(trimmed);
+    const allowedHosts = new Set([
+      "discord.com",
+      "ptb.discord.com",
+      "canary.discord.com",
+      "discordapp.com",
+    ]);
+    return (
+      parsed.protocol === "https:" &&
+      allowedHosts.has(parsed.hostname.toLowerCase()) &&
+      parsed.pathname.startsWith("/api/webhooks/")
+    );
+  } catch {
+    return false;
+  }
+}
+
+const safeUrl = (max = 1000) =>
+  z
+    .string()
+    .max(max)
+    .refine(isSafeUrlOrRelative, "URL ต้องขึ้นต้นด้วย https://, http:// หรือ /")
+    .optional()
+    .nullable();
+
+const safeUrlDefaultEmpty = (max = 500) =>
+  z
+    .string()
+    .max(max)
+    .refine(isSafeUrlOrRelative, "URL ต้องขึ้นต้นด้วย https://, http:// หรือ /")
+    .optional()
+    .default("");
+
 export const loginSchema = z.object({
   email: z.string().email("รูปแบบอีเมลไม่ถูกต้อง").max(160),
   password: z.string().min(6, "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร").max(200),
@@ -35,18 +90,18 @@ export const profileSchema = z.object({
   locationEn: z.string().max(120).optional().nullable(),
   email: z.string().email("อีเมลไม่ถูกต้อง"),
   phone: z.string().max(60).optional().nullable(),
-  avatarUrl: z.string().max(1000).optional().nullable(),
-  resumeUrl: z.string().max(1000).optional().nullable(),
+  avatarUrl: safeUrl(1000),
+  resumeUrl: safeUrl(1000),
   openToWork: z.boolean().default(true),
   openToWorkTextTh: z.string().max(160).optional().nullable(),
   openToWorkTextEn: z.string().max(160).optional().nullable(),
   yearsExperience: z.string().max(20).optional().nullable(),
   focusStack: z.array(z.string().min(1).max(60)).default([]),
   socialLinks: z.object({
-    github: z.string().max(500).optional().default(""),
-    linkedin: z.string().max(500).optional().default(""),
-    twitter: z.string().max(500).optional().default(""),
-    website: z.string().max(500).optional().default(""),
+    github: safeUrlDefaultEmpty(500),
+    linkedin: safeUrlDefaultEmpty(500),
+    twitter: safeUrlDefaultEmpty(500),
+    website: safeUrlDefaultEmpty(500),
   }),
 });
 
@@ -81,12 +136,22 @@ export const projectSchema = z.object({
   summaryEn: z.string().max(1000).optional().nullable(),
   contentMdTh: z.string().min(1, "กรุณาระบุเนื้อหา Case Study (TH)"),
   contentMdEn: z.string().optional().nullable(),
-  coverImageUrl: z.string().max(1000).optional().nullable(),
-  galleryUrls: z.array(z.string().max(1000)).default([]),
+  coverImageUrl: safeUrl(1000),
+  galleryUrls: z
+    .array(
+      z
+        .string()
+        .max(1000)
+        .refine(
+          isSafeUrlOrRelative,
+          "URL ต้องขึ้นต้นด้วย https://, http:// หรือ /"
+        )
+    )
+    .default([]),
   technologies: z.array(z.string().min(1).max(60)).default([]),
   roles: rolesSchema,
-  demoUrl: z.string().max(500).optional().nullable(),
-  githubUrl: z.string().max(500).optional().nullable(),
+  demoUrl: safeUrl(500),
+  githubUrl: safeUrl(500),
   featured: z.boolean().default(false),
   status: z.enum(["DRAFT", "PUBLISHED"]).default("PUBLISHED"),
   sortOrder: z.coerce.number().int().default(0),
@@ -108,8 +173,8 @@ export const experienceSchema = z.object({
   isCurrent: z.boolean().default(false),
   technologies: z.array(z.string().min(1).max(60)).default([]),
   roles: rolesSchema,
-  companyUrl: z.string().max(500).optional().nullable(),
-  logoUrl: z.string().max(1000).optional().nullable(),
+  companyUrl: safeUrl(500),
+  logoUrl: safeUrl(1000),
   sortOrder: z.coerce.number().int().default(0),
   visible: z.boolean().default(true),
 });
@@ -120,8 +185,8 @@ export const certificateSchema = z.object({
   issuer: z.string().min(1, "กรุณาระบุผู้ออกใบรับรอง").max(160),
   issueDate: z.string().min(1, "กรุณาระบุวันที่ได้รับ"),
   credentialId: z.string().max(120).optional().nullable(),
-  credentialUrl: z.string().max(500).optional().nullable(),
-  imageUrl: z.string().max(1000).optional().nullable(),
+  credentialUrl: safeUrl(500),
+  imageUrl: safeUrl(1000),
   descriptionTh: z.string().optional().nullable(),
   descriptionEn: z.string().optional().nullable(),
   sortOrder: z.coerce.number().int().default(0),
@@ -140,7 +205,7 @@ export const blogPostSchema = z.object({
   excerptEn: z.string().max(1000).optional().nullable(),
   contentMdTh: z.string().min(1, "กรุณาระบุเนื้อหาบทความ (TH)"),
   contentMdEn: z.string().optional().nullable(),
-  coverImageUrl: z.string().max(1000).optional().nullable(),
+  coverImageUrl: safeUrl(1000),
   tags: z.array(z.string().min(1).max(50)).default([]),
   status: z.enum(["DRAFT", "PUBLISHED"]).default("DRAFT"),
   featured: z.boolean().default(false),
@@ -173,7 +238,14 @@ export const seoDefaultsSchema = z.object({
   descriptionTh: z.string().max(400).default(""),
   descriptionEn: z.string().max(400).default(""),
   keywords: z.string().max(400).default(""),
-  ogImageUrl: z.string().max(1000).default("/images/legacy/Profile.jpg"),
+  ogImageUrl: z
+    .string()
+    .max(1000)
+    .refine(
+      isSafeUrlOrRelative,
+      "URL ต้องขึ้นต้นด้วย https://, http:// หรือ /"
+    )
+    .default("/images/legacy/Profile.jpg"),
 });
 
 export const siteConfigSchema = z.object({
@@ -185,7 +257,15 @@ export const siteConfigSchema = z.object({
   defaultTheme: z.enum(["light", "dark", "system"]).default("light"),
   sectionVisibility: sectionVisibilitySchema,
   seoDefaults: seoDefaultsSchema,
-  discordWebhookUrl: z.string().max(1000).optional().nullable(),
+  discordWebhookUrl: z
+    .string()
+    .max(1000)
+    .refine(
+      isValidDiscordWebhookUrl,
+      "ต้องเป็น Discord Webhook URL (https://discord.com/api/webhooks/...)"
+    )
+    .optional()
+    .nullable(),
   notifyEmail: z.string().max(160).optional().nullable(),
   resendFromEmail: z.string().max(160).optional().nullable(),
   enableVisitorTracking: z.boolean().default(true),

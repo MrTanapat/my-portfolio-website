@@ -1,6 +1,7 @@
 import { LogLevel } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { logSystem } from "@/lib/logger";
+import { isValidDiscordWebhookUrl } from "@/lib/validations";
 
 export async function sendContactNotifications(params: {
   name: string;
@@ -27,8 +28,14 @@ export async function sendContactNotifications(params: {
   let discordSent = false;
   let emailSent = false;
 
-  // 1. Discord Webhook Notification
-  if (discordUrl) {
+  // 1. Discord Webhook Notification (defense-in-depth host allowlist)
+  if (discordUrl && !isValidDiscordWebhookUrl(discordUrl)) {
+    await logSystem({
+      level: LogLevel.WARN,
+      source: "notifications.discord.blocked",
+      message: "ข้ามการส่ง Discord Webhook เนื่องจาก URL ไม่อยู่ใน allowlist ที่อนุญาต",
+    });
+  } else if (discordUrl) {
     try {
       const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
       const res = await fetch(discordUrl, {

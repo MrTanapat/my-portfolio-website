@@ -49,9 +49,27 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true, asset, folder });
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "อัปโหลดไฟล์ไม่สำเร็จ";
-    const status = message === "UNAUTHORIZED" ? 401 : 400;
-    return NextResponse.json({ ok: false, error: message }, { status });
+    console.error("[Upload API Error]", err);
+    const rawMessage = err instanceof Error ? err.message : "";
+    if (rawMessage === "UNAUTHORIZED") {
+      return NextResponse.json(
+        { ok: false, error: "UNAUTHORIZED" },
+        { status: 401 }
+      );
+    }
+    const isValidationError =
+      rawMessage.includes("ขนาดไฟล์") ||
+      rawMessage.includes("ประเภทไฟล์") ||
+      rawMessage.includes("รูปแบบไฟล์") ||
+      rawMessage.includes("MIME");
+    return NextResponse.json(
+      {
+        ok: false,
+        error: isValidationError
+          ? rawMessage
+          : "อัปโหลดไฟล์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+      },
+      { status: isValidationError ? 400 : 500 }
+    );
   }
 }
