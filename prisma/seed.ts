@@ -15,20 +15,31 @@ async function main() {
   console.log("🌱 Seeding Full-stack Portfolio & Personal CMS database...");
 
   // 1. Single Admin User
-  const adminEmail = (process.env.ADMIN_EMAIL || "tan.tanapat2002@gmail.com").toLowerCase().trim();
-  const initialPassword = process.env.ADMIN_INITIAL_PASSWORD || "ChangeMe_Tanapat2026!";
-  const passwordHash = await hash(initialPassword, ARGON2_OPTIONS);
-
-  await prisma.adminUser.upsert({
+  const adminEmail = (process.env.ADMIN_EMAIL || "tan.tanapat2002@gmail.com")
+    .toLowerCase()
+    .trim();
+  const existingAdmin = await prisma.adminUser.findUnique({
     where: { email: adminEmail },
-    update: {},
-    create: {
-      email: adminEmail,
-      name: "Tanapat Nukool",
-      passwordHash,
-      githubUsername: process.env.ADMIN_GITHUB_USERNAME || "MrTanapat",
-    },
+    select: { id: true },
   });
+
+  if (!existingAdmin) {
+    const initialPassword = process.env.ADMIN_INITIAL_PASSWORD;
+    if (!initialPassword || initialPassword.length < 12) {
+      throw new Error(
+        "ADMIN_INITIAL_PASSWORD must be set (min 12 chars) when seeding a new admin user."
+      );
+    }
+    const passwordHash = await hash(initialPassword, ARGON2_OPTIONS);
+    await prisma.adminUser.create({
+      data: {
+        email: adminEmail,
+        name: "Tanapat Nukool",
+        passwordHash,
+        githubUsername: process.env.ADMIN_GITHUB_USERNAME || "MrTanapat",
+      },
+    });
+  }
   console.log(`✅ Admin user ensured: ${adminEmail}`);
 
   // 2. Site Config

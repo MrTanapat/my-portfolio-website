@@ -60,8 +60,14 @@ async function main() {
       const url = new URL(req.url, `http://localhost:${PORT}`);
       const oauthError = url.searchParams.get("error");
       if (oauthError) {
+        const escapedError = oauthError
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
         res.writeHead(400, { "Content-Type": "text/html; charset=utf-8" });
-        res.end(`<h2>❌ Google OAuth Error: ${oauthError}</h2>`);
+        res.end(`<h2>❌ Google OAuth Error: ${escapedError}</h2>`);
         console.error("❌ Google OAuth ปฏิเสธคำขอ:", oauthError);
         server.close(() => process.exit(1));
         return;
