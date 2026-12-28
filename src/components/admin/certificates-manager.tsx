@@ -95,9 +95,12 @@ export function CertificatesManager({
 
     setSaving(false);
     if (!res.ok) {
-      setError(res.error || "บันทึกไม่สำเร็จ");
+      const msg = res.error || "บันทึกไม่สำเร็จ";
+      setError(msg);
+      toast.error(msg);
       return;
     }
+    toast.success("บันทึกใบรับรองเรียบร้อยแล้ว");
     setEditing(false);
     router.refresh();
   };

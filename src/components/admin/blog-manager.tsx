@@ -108,9 +108,12 @@ export function BlogManager({ initialPosts }: { initialPosts: BlogPost[] }) {
 
     setSaving(false);
     if (!res.ok) {
-      setError(res.error || "บันทึกบทความไม่สำเร็จ");
+      const msg = res.error || "บันทึกบทความไม่สำเร็จ";
+      setError(msg);
+      toast.error(msg);
       return;
     }
+    toast.success("บันทึกบทความเรียบร้อยแล้ว");
     setEditing(false);
     router.refresh();
   };

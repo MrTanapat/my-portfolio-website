@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import type { SiteConfig } from "@prisma/client";
 import {
   BellRing,
@@ -110,10 +111,14 @@ export function ConfigManager({
     const res = await updateSiteConfigAction(form);
     setSaving(false);
     if (!res.ok) {
-      setError(res.error || "บันทึกไม่สำเร็จ");
+      const msg = res.error || "บันทึกไม่สำเร็จ";
+      setError(msg);
+      toast.error(msg);
       return;
     }
-    setFeedback("บันทึกการตั้งค่าเว็บไซต์ (Site Config) เรียบร้อยแล้ว!");
+    const okMsg = "บันทึกการตั้งค่าเว็บไซต์ (Site Config) เรียบร้อยแล้ว!";
+    setFeedback(okMsg);
+    toast.success(okMsg);
     router.refresh();
   };
 
@@ -124,10 +129,14 @@ export function ConfigManager({
     const res = await testNotificationAction();
     setTestingNotify(false);
     if (!res.ok) {
-      setError(res.error || "ส่งข้อความทดสอบไม่สำเร็จ");
+      const msg = res.error || "ส่งข้อความทดสอบไม่สำเร็จ";
+      setError(msg);
+      toast.error(msg);
       return;
     }
-    setFeedback("ส่งข้อความทดสอบแจ้งเตือนสำเร็จแล้ว!");
+    const okMsg = "ส่งข้อความทดสอบแจ้งเตือนสำเร็จแล้ว!";
+    setFeedback(okMsg);
+    toast.success(okMsg);
   };
 
   const handlePasswordChange = async (e: React.FormEvent) => {
@@ -138,11 +147,15 @@ export function ConfigManager({
     const res = await changeAdminPasswordAction(pwForm);
     setSavingPw(false);
     if (!res.ok) {
-      setError(res.error || "เปลี่ยนรหัสผ่านไม่สำเร็จ");
+      const msg = res.error || "เปลี่ยนรหัสผ่านไม่สำเร็จ";
+      setError(msg);
+      toast.error(msg);
       return;
     }
     setPwForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
-    setFeedback("เปลี่ยนรหัสผ่านผู้ดูแลระบบใหม่ (Argon2id) สำเร็จแล้ว!");
+    const okMsg = "เปลี่ยนรหัสผ่านผู้ดูแลระบบใหม่ (Argon2id) สำเร็จแล้ว!";
+    setFeedback(okMsg);
+    toast.success(okMsg);
   };
 
   return (

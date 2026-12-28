@@ -137,9 +137,12 @@ export function ProjectsManager({
 
     setSaving(false);
     if (!res.ok) {
-      setError(res.error || "บันทึกไม่สำเร็จ");
+      const msg = res.error || "บันทึกไม่สำเร็จ";
+      setError(msg);
+      toast.error(msg);
       return;
     }
+    toast.success("บันทึกโปรเจกต์เรียบร้อยแล้ว");
     setEditing(false);
     router.refresh();
   };
@@ -448,7 +451,13 @@ export function ProjectsManager({
                 <button
                   type="button"
                   onClick={async () => {
-                    await toggleProjectFeaturedAction(proj.id, !proj.featured);
+                    const nextFeatured = !proj.featured;
+                    await toggleProjectFeaturedAction(proj.id, nextFeatured);
+                    toast.success(
+                      nextFeatured
+                        ? `ปักหมุด "${proj.titleTh}" แล้ว`
+                        : `นำ "${proj.titleTh}" ออกจากการปักหมุดแล้ว`
+                    );
                     router.refresh();
                   }}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer ${
