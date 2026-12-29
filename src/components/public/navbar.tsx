@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
+import { useOptionalLocale } from "@/components/providers/locale-provider";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import type { SectionVisibility } from "@/lib/public-data";
 import { cn } from "@/lib/utils";
@@ -13,19 +14,28 @@ const SCROLL_COLLAPSE_THRESHOLD = 48;
 const SCROLL_EXPAND_THRESHOLD = 16;
 
 export function PublicNavbar({
-  locale,
+  locale: initialLocale,
   visibility,
   brandName,
+  brandNameTh,
+  brandNameEn,
 }: {
   locale: Locale;
   visibility: SectionVisibility;
   brandName: string;
+  brandNameTh?: string;
+  brandNameEn?: string;
 }) {
+  const activeLocale = useOptionalLocale()?.locale ?? initialLocale;
+  const resolvedBrandName =
+    activeLocale === "en"
+      ? brandNameEn || brandName
+      : brandNameTh || brandName;
   const [open, setOpen] = React.useState(false);
   const [isScrolled, setIsScrolled] = React.useState(false);
   const toggleBtnRef = React.useRef<HTMLButtonElement>(null);
   const drawerRef = React.useRef<HTMLDivElement>(null);
-  const t = getDictionary(locale);
+  const t = getDictionary(activeLocale);
 
   React.useEffect(() => {
     let rafId = 0;
@@ -140,7 +150,7 @@ export function PublicNavbar({
               href="/"
               className="absolute left-1/2 inline-flex min-h-11 max-w-[calc(100%-6rem)] shrink-0 -translate-x-1/2 items-center rounded-pill px-2 font-display font-bold tracking-tight text-fg transition-colors duration-(--duration-fast) hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:static lg:max-w-none lg:translate-x-0"
             >
-              <span className="truncate text-body">{brandName}</span>
+              <span className="truncate text-body">{resolvedBrandName}</span>
             </Link>
 
             {/* Desktop Nav */}
@@ -163,7 +173,7 @@ export function PublicNavbar({
             </nav>
 
             <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex lg:ml-0">
-              <LocaleSwitcher currentLocale={locale} />
+              <LocaleSwitcher currentLocale={activeLocale} />
               <ThemeToggle />
             </div>
           </div>
@@ -220,13 +230,13 @@ export function PublicNavbar({
               <div className="flex items-center justify-between gap-3 px-1">
                 <div className="flex flex-col gap-1">
                   <span className="text-caption font-medium text-fg-muted">
-                    {locale === "en" ? "Language" : "ภาษา"}
+                    {activeLocale === "en" ? "Language" : "ภาษา"}
                   </span>
-                  <LocaleSwitcher currentLocale={locale} variant="dropdown" dropUp />
+                  <LocaleSwitcher currentLocale={activeLocale} variant="dropdown" dropUp />
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <span className="text-caption font-medium text-fg-muted">
-                    {locale === "en" ? "Theme" : "ธีม"}
+                    {activeLocale === "en" ? "Theme" : "ธีม"}
                   </span>
                   <ThemeToggle />
                 </div>
@@ -253,12 +263,12 @@ export function PublicNavbar({
             {open ? (
               <>
                 <X className="h-4 w-4" aria-hidden="true" />
-                <span>{locale === "en" ? "Close" : "ปิด"}</span>
+                <span>{activeLocale === "en" ? "Close" : "ปิด"}</span>
               </>
             ) : (
               <>
                 <Menu className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>{locale === "en" ? "Menu" : "เมนู"}</span>
+                <span>{activeLocale === "en" ? "Menu" : "เมนู"}</span>
               </>
             )}
           </button>

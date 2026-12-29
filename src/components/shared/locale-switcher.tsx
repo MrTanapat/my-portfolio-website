@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Globe } from "lucide-react";
 import { setLocaleAction } from "@/actions/locale";
+import { useOptionalLocale } from "@/components/providers/locale-provider";
 import type { Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,8 @@ export function LocaleSwitcher({
   className?: string;
 }) {
   const router = useRouter();
+  const localeCtx = useOptionalLocale();
+  const activeLocale = localeCtx ? localeCtx.locale : currentLocale;
   const [isPending, startTransition] = React.useTransition();
   const [open, setOpen] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -31,7 +34,11 @@ export function LocaleSwitcher({
 
   const handleSelect = (next: Locale) => {
     setOpen(false);
-    if (next === currentLocale) return;
+    if (next === activeLocale) return;
+    if (localeCtx) {
+      localeCtx.setLocale(next);
+      return;
+    }
     startTransition(async () => {
       await setLocaleAction(next);
       router.refresh();
@@ -65,7 +72,7 @@ export function LocaleSwitcher({
   }, [variant, open]);
 
   if (variant === "dropdown") {
-    const active = LOCALE_OPTIONS.find((opt) => opt.value === currentLocale) ?? LOCALE_OPTIONS[0];
+    const active = LOCALE_OPTIONS.find((opt) => opt.value === activeLocale) ?? LOCALE_OPTIONS[0];
 
     return (
       <div
@@ -102,7 +109,7 @@ export function LocaleSwitcher({
             )}
           >
             {LOCALE_OPTIONS.map((opt) => {
-              const isSelected = opt.value === currentLocale;
+              const isSelected = opt.value === activeLocale;
               return (
                 <button
                   key={opt.value}
@@ -143,11 +150,11 @@ export function LocaleSwitcher({
     >
       <button
         type="button"
-        aria-pressed={currentLocale === "th"}
+        aria-pressed={activeLocale === "th"}
         onClick={() => handleSelect("th")}
         className={cn(
           "h-full cursor-pointer rounded-control px-2.5 transition-all duration-(--duration-fast) ease-emphasized active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
-          currentLocale === "th"
+          activeLocale === "th"
             ? "bg-surface text-primary shadow-raised"
             : "text-fg-muted hover:text-fg"
         )}
@@ -156,11 +163,11 @@ export function LocaleSwitcher({
       </button>
       <button
         type="button"
-        aria-pressed={currentLocale === "en"}
+        aria-pressed={activeLocale === "en"}
         onClick={() => handleSelect("en")}
         className={cn(
           "h-full cursor-pointer rounded-control px-2.5 transition-all duration-(--duration-fast) ease-emphasized active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
-          currentLocale === "en"
+          activeLocale === "en"
             ? "bg-surface text-primary shadow-raised"
             : "text-fg-muted hover:text-fg"
         )}

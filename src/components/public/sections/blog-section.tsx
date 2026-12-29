@@ -1,17 +1,21 @@
+"use client";
+
 import Link from "next/link";
-import type { BlogPost } from "@prisma/client";
 import { ArrowRight, Clock } from "lucide-react";
 import { getDictionary, localize, type Locale } from "@/lib/i18n";
+import type { PublicBlogCard } from "@/lib/public-data";
 import { formatDate } from "@/lib/utils";
+import { useOptionalLocale } from "@/components/providers/locale-provider";
 import { Badge, Card, SectionHeader } from "@/components/ui/primitives";
 
 export function BlogSection({
   posts,
-  locale,
+  locale: initialLocale,
 }: {
-  posts: BlogPost[];
+  posts: PublicBlogCard[];
   locale: Locale;
 }) {
+  const locale = useOptionalLocale()?.locale ?? initialLocale;
   if (posts.length === 0) return null;
   const t = getDictionary(locale);
 

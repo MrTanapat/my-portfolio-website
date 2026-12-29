@@ -23,6 +23,7 @@ import {
   SectionHeader,
   Textarea,
 } from "@/components/ui/primitives";
+import { useOptionalLocale } from "@/components/providers/locale-provider";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -67,18 +68,27 @@ const TOPIC_OPTIONS: TopicOption[] = [
 ];
 
 export function ContactSection({
-  locale,
+  locale: initialLocale,
   email,
   phone,
-  location,
+  location: fallbackLocation,
+  locationTh,
+  locationEn,
   socialLinks,
 }: {
   locale: Locale;
   email: string;
   phone?: string | null;
   location?: string | null;
+  locationTh?: string | null;
+  locationEn?: string | null;
   socialLinks: Record<string, string>;
 }) {
+  const locale = useOptionalLocale()?.locale ?? initialLocale;
+  const location =
+    (locale === "en" ? locationEn || locationTh : locationTh || locationEn) ||
+    fallbackLocation ||
+    null;
   const t = getDictionary(locale);
 
   const [form, setForm] = React.useState({
@@ -107,6 +117,16 @@ export function ContactSection({
   }, []);
 
   const activeTopic = TOPIC_OPTIONS.find((item) => item.id === selectedTopicId);
+
+  React.useEffect(() => {
+    if (!activeTopic) return;
+    setForm((prev) => {
+      const nextSubject =
+        locale === "en" ? activeTopic.subjectEn : activeTopic.subjectTh;
+      if (prev.subject === nextSubject) return prev;
+      return { ...prev, subject: nextSubject };
+    });
+  }, [locale, activeTopic]);
 
   const messagePlaceholder = activeTopic
     ? locale === "en"

@@ -26,10 +26,14 @@ export async function GET(request: NextRequest) {
     maxAge: 600, // 10 minutes
   });
 
-  const redirectUri = new URL(
-    "/api/auth/callback/github",
-    process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin
-  ).toString();
+  const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const baseUrl =
+    configuredAppUrl &&
+    !(process.env.NODE_ENV === "production" && configuredAppUrl.includes("localhost"))
+      ? configuredAppUrl
+      : request.nextUrl.origin;
+
+  const redirectUri = new URL("/api/auth/callback/github", baseUrl).toString();
 
   const githubAuthUrl = new URL("https://github.com/login/oauth/authorize");
   githubAuthUrl.searchParams.set("client_id", process.env.GITHUB_CLIENT_ID!);
