@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { unstable_cache } from "next/cache";
-import { ContentStatus } from "@prisma/client";
+import { ContentStatus, type Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   DEFAULT_ROLE_LENSES,
@@ -20,7 +20,55 @@ export interface SectionVisibility {
   contact: boolean;
 }
 
-const getCachedSiteContextData = unstable_cache(
+export const PROJECT_CARD_SELECT = {
+  id: true,
+  slug: true,
+  titleTh: true,
+  titleEn: true,
+  summaryTh: true,
+  summaryEn: true,
+  coverImageUrl: true,
+  galleryUrls: true,
+  technologies: true,
+  roles: true,
+  demoUrl: true,
+  githubUrl: true,
+  featured: true,
+  status: true,
+  sortOrder: true,
+  completedAt: true,
+  viewCount: true,
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.ProjectSelect;
+
+export const BLOG_CARD_SELECT = {
+  id: true,
+  slug: true,
+  titleTh: true,
+  titleEn: true,
+  excerptTh: true,
+  excerptEn: true,
+  coverImageUrl: true,
+  tags: true,
+  readingTimeMin: true,
+  status: true,
+  featured: true,
+  viewCount: true,
+  publishedAt: true,
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.BlogPostSelect;
+
+export type PublicProjectCard = Prisma.ProjectGetPayload<{
+  select: typeof PROJECT_CARD_SELECT;
+}>;
+
+export type PublicBlogCard = Prisma.BlogPostGetPayload<{
+  select: typeof BLOG_CARD_SELECT;
+}>;
+
+export const getCachedSiteContextData = unstable_cache(
   async () => {
     const [config, profile] = await Promise.all([
       prisma.siteConfig.findUnique({
@@ -35,6 +83,7 @@ const getCachedSiteContextData = unstable_cache(
           sectionVisibility: true,
           seoDefaults: true,
           enableVisitorTracking: true,
+          logRetentionDays: true,
         },
       }),
       prisma.profile.findUnique({ where: { id: "default" } }),
@@ -145,6 +194,7 @@ export const getCachedHomeData = unstable_cache(
                 { sortOrder: "asc" },
                 { updatedAt: "desc" },
               ],
+              select: PROJECT_CARD_SELECT,
             })
           : Promise.resolve([]),
         vis.certificates
@@ -158,6 +208,7 @@ export const getCachedHomeData = unstable_cache(
               where: { status: ContentStatus.PUBLISHED },
               orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
               take: 3,
+              select: BLOG_CARD_SELECT,
             })
           : Promise.resolve([]),
       ]);
@@ -171,5 +222,49 @@ export const getCachedHomeData = unstable_cache(
     };
   },
   ["public-home-data"],
+  { revalidate: 60, tags: [PUBLIC_CACHE_TAG] }
+);
+
+export const getCachedPublishedProjects = unstable_cache(
+  async () => {
+    return prisma.project.findMany({
+      where: { status: ContentStatus.PUBLISHED },
+      orderBy: [
+        { featured: "desc" },
+        { sortOrder: "asc" },
+        { updatedAt: "desc" },
+      ],
+      select: PROJECT_CARD_SELECT,
+    });
+  },
+  ["public-published-projects"],
+  { revalidate: 60, tags: [PUBLIC_CACHE_TAG] }
+);
+
+export const getCachedPublishedBlogPosts = unstable_cache(
+  async () => {
+    return prisma.blogPost.findMany({
+      where: { status: ContentStatus.PUBLISHED },
+      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+      select: BLOG_CARD_SELECT,
+    });
+  },
+  ["public-published-blog-posts"],
+  { revalidate: 60, tags: [PUBLIC_CACHE_TAG] }
+);
+
+export const getCachedProjectBySlug = unstable_cache(
+  async (slug: string) => {
+    return prisma.project.findUnique({ where: { slug } });
+  },
+  ["public-project-by-slug"],
+  { revalidate: 60, tags: [PUBLIC_CACHE_TAG] }
+);
+
+export const getCachedBlogPostBySlug = unstable_cache(
+  async (slug: string) => {
+    return prisma.blogPost.findUnique({ where: { slug } });
+  },
+  ["public-blog-post-by-slug"],
   { revalidate: 60, tags: [PUBLIC_CACHE_TAG] }
 );

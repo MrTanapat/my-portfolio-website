@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import type { Project } from "@prisma/client";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -16,23 +15,26 @@ import {
 import { HIRING_ROLE_LABELS, type HiringRole } from "@/lib/hiring-lens";
 import { getDictionary, localize, type Locale } from "@/lib/i18n";
 import { isUnoptimizedImageUrl } from "@/lib/image";
+import type { PublicProjectCard } from "@/lib/public-data";
+import { useOptionalLocale } from "@/components/providers/locale-provider";
 import { useOptionalHiringLens } from "@/components/public/hiring-lens-provider";
 import { Badge, Card, Tag } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
 export function ProjectsShowcase({
   projects,
-  locale,
+  locale: initialLocale,
   activeRole: initialActiveRole = null,
   showFilter = true,
   maxItems,
 }: {
-  projects: Project[];
+  projects: PublicProjectCard[];
   locale: Locale;
   activeRole?: HiringRole | null;
   showFilter?: boolean;
   maxItems?: number;
 }) {
+  const locale = useOptionalLocale()?.locale ?? initialLocale;
   const lensCtx = useOptionalHiringLens();
   const activeRole = lensCtx ? lensCtx.activeRole : initialActiveRole;
   const t = getDictionary(locale);
@@ -113,7 +115,7 @@ export function ProjectsShowcase({
           <div
             id="project-tech-filter-tray"
             className={cn(
-              "grid w-full transition-[grid-template-rows,opacity] duration-300 ease-emphasized motion-reduce:transition-none",
+              "grid w-full transition-[grid-template-rows,opacity] duration-150 ease-emphasized motion-reduce:transition-none",
               filtersOpen
                 ? "grid-rows-[1fr] opacity-100"
                 : "grid-rows-[0fr] opacity-0"

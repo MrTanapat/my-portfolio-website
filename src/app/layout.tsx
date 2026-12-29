@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { Anuphan, Bai_Jamjuree, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { LOCALE_COOKIE_NAME } from "@/lib/i18n";
-import { prisma } from "@/lib/prisma";
+import { getCachedSiteContextData } from "@/lib/public-data";
 import "./globals.css";
 
 // Body — Thai + Latin, readable at small sizes
@@ -30,9 +30,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
-    const config = await prisma.siteConfig.findUnique({
-      where: { id: "default" },
-    });
+    const { config } = await getCachedSiteContextData();
     const seo = (config?.seoDefaults ?? {}) as Record<string, string>;
     const title =
       seo.siteTitleEn || "Tanapat Nukool — Software Engineer Portfolio";
@@ -83,10 +81,7 @@ export default async function RootLayout({
   let defaultTheme = "light";
   let defaultLocale = "th";
   try {
-    const config = await prisma.siteConfig.findUnique({
-      where: { id: "default" },
-      select: { defaultTheme: true, defaultLocale: true },
-    });
+    const { config } = await getCachedSiteContextData();
     if (config?.defaultTheme) {
       defaultTheme = config.defaultTheme;
     }

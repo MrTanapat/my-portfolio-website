@@ -1,18 +1,22 @@
+"use client";
+
 import Image from "next/image";
 import type { Certificate } from "@prisma/client";
 import { Award, ExternalLink } from "lucide-react";
 import { getDictionary, localize, type Locale } from "@/lib/i18n";
 import { isUnoptimizedImageUrl } from "@/lib/image";
 import { formatMonthYear } from "@/lib/utils";
+import { useOptionalLocale } from "@/components/providers/locale-provider";
 import { Card, SectionHeader } from "@/components/ui/primitives";
 
 export function CertificatesSection({
   certificates,
-  locale,
+  locale: initialLocale,
 }: {
   certificates: Certificate[];
   locale: Locale;
 }) {
+  const locale = useOptionalLocale()?.locale ?? initialLocale;
   if (certificates.length === 0) return null;
   const t = getDictionary(locale);
 

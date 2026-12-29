@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Card } from "@/components/ui/primitives";
+import { useOptionalLocale } from "@/components/providers/locale-provider";
 import type { Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -94,7 +95,8 @@ function getContrastRatio(hexA: string, hexB: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-export function PlaygroundClient({ locale }: { locale: Locale }) {
+export function PlaygroundClient({ locale: initialLocale }: { locale: Locale }) {
+  const locale = useOptionalLocale()?.locale ?? initialLocale;
   const [activeTab, setActiveTab] = React.useState<LabTab>("contrast");
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
   const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);

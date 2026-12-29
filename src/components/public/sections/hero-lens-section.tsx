@@ -3,8 +3,9 @@
 import * as React from "react";
 import { ArrowRight, CheckCircle2, MapPin } from "lucide-react";
 import { type HiringRole } from "@/lib/hiring-lens";
-import { getDictionary, type Locale } from "@/lib/i18n";
+import { getDictionary, localize, type Locale } from "@/lib/i18n";
 import { ResumeDownloadButton } from "@/components/public/analytics-beacon";
+import { useOptionalLocale } from "@/components/providers/locale-provider";
 import { useOptionalHiringLens } from "@/components/public/hiring-lens-provider";
 import { cn } from "@/lib/utils";
 
@@ -19,16 +20,26 @@ export interface RoleLensItem {
 }
 
 export function HeroLensSection({
-  locale,
+  locale: initialLocale,
   roleLenses,
   activeRole: initialActiveRole,
-  fullName,
-  defaultHeadline,
-  defaultSubheadline,
-  location,
+  fullName: fallbackFullName,
+  fullNameTh,
+  fullNameEn,
+  defaultHeadline: fallbackHeadline,
+  headlineTh,
+  headlineEn,
+  defaultSubheadline: fallbackSubheadline,
+  subheadlineTh,
+  subheadlineEn,
+  location: fallbackLocation,
+  locationTh,
+  locationEn,
   resumeUrl,
   openToWork,
-  openToWorkText,
+  openToWorkText: fallbackOpenToWorkText,
+  openToWorkTextTh,
+  openToWorkTextEn,
   yearsExperience,
   projectCount,
   allSkillRoleLists,
@@ -40,15 +51,25 @@ export function HeroLensSection({
   locale: Locale;
   roleLenses: RoleLensItem[];
   activeRole: HiringRole | null;
-  fullName: string;
-  defaultHeadline: string;
-  defaultSubheadline: string;
+  fullName?: string;
+  fullNameTh?: string | null;
+  fullNameEn?: string | null;
+  defaultHeadline?: string;
+  headlineTh?: string | null;
+  headlineEn?: string | null;
+  defaultSubheadline?: string;
+  subheadlineTh?: string | null;
+  subheadlineEn?: string | null;
   bio?: string;
-  location: string;
+  location?: string;
+  locationTh?: string | null;
+  locationEn?: string | null;
   avatarUrl?: string | null;
   resumeUrl?: string | null;
   openToWork: boolean;
-  openToWorkText: string;
+  openToWorkText?: string;
+  openToWorkTextTh?: string | null;
+  openToWorkTextEn?: string | null;
   yearsExperience?: string | null;
   focusStack?: string[];
   projectCount: number;
@@ -58,6 +79,33 @@ export function HeroLensSection({
   showProjects: boolean;
   showContact: boolean;
 }) {
+  const locale = useOptionalLocale()?.locale ?? initialLocale;
+  const fullName =
+    (locale === "en" ? fullNameEn || fullNameTh : fullNameTh || fullNameEn) ||
+    fallbackFullName ||
+    "Tanapat Nukool";
+  const defaultHeadline =
+    (locale === "en" ? headlineEn || headlineTh : headlineTh || headlineEn) ||
+    fallbackHeadline ||
+    "Software Engineer";
+  const defaultSubheadline =
+    (locale === "en"
+      ? subheadlineEn || subheadlineTh
+      : subheadlineTh || subheadlineEn) ||
+    fallbackSubheadline ||
+    "";
+  const location =
+    (locale === "en" ? locationEn || locationTh : locationTh || locationEn) ||
+    fallbackLocation ||
+    "";
+  const openToWorkText =
+    (locale === "en"
+      ? openToWorkTextEn || openToWorkTextTh
+      : openToWorkTextTh || openToWorkTextEn) ||
+    fallbackOpenToWorkText ||
+    (locale === "en"
+      ? "Open to Software Engineer Opportunities"
+      : "เปิดรับโอกาส Software Engineer");
   const lensCtx = useOptionalHiringLens();
   const activeRole = lensCtx ? lensCtx.activeRole : initialActiveRole;
   const sectionRef = React.useRef<HTMLElement>(null);
@@ -129,16 +177,16 @@ export function HeroLensSection({
     ? roleLenses.find((l) => l.role === activeRole) ?? null
     : null;
 
-  const displayedHeadline = activeLens
-    ? locale === "en"
-      ? activeLens.headlineEn
-      : activeLens.headlineTh
+  const activeLensRec = activeLens as unknown as
+    | Record<string, unknown>
+    | null;
+
+  const displayedHeadline = activeLensRec
+    ? localize(activeLensRec, "headline", locale) || defaultHeadline
     : defaultHeadline;
 
-  const displayedSummary = activeLens
-    ? locale === "en"
-      ? activeLens.summaryEn
-      : activeLens.summaryTh
+  const displayedSummary = activeLensRec
+    ? localize(activeLensRec, "summary", locale) || defaultSubheadline
     : defaultSubheadline;
 
   const handleSelectRole = (role: HiringRole) => {
@@ -229,7 +277,12 @@ export function HeroLensSection({
               </button>
               {roleLenses.map((lens) => {
                 const isActive = activeRole === lens.role;
-                const label = locale === "en" ? lens.labelEn : lens.labelTh;
+                const label =
+                  localize(
+                    lens as unknown as Record<string, unknown>,
+                    "label",
+                    locale
+                  ) || lens.role;
                 return (
                   <button
                     key={lens.role}

@@ -28,6 +28,7 @@ import {
 } from "simple-icons";
 import { HIRING_ROLE_LABELS, type HiringRole } from "@/lib/hiring-lens";
 import { getDictionary, type Locale } from "@/lib/i18n";
+import { useOptionalLocale } from "@/components/providers/locale-provider";
 import { useOptionalHiringLens } from "@/components/public/hiring-lens-provider";
 import { cn } from "@/lib/utils";
 
@@ -152,13 +153,14 @@ const MIN_GROUP_ITEMS = 12;
 
 export function SkillsSection({
   categories,
-  locale,
+  locale: initialLocale,
   activeRole: initialActiveRole,
 }: {
   categories: CategoryWithSkills[];
   locale: Locale;
   activeRole: HiringRole | null;
 }) {
+  const locale = useOptionalLocale()?.locale ?? initialLocale;
   const lensCtx = useOptionalHiringLens();
   const activeRole = lensCtx ? lensCtx.activeRole : initialActiveRole;
   const allSkills = categories.flatMap((cat) => cat.skills);

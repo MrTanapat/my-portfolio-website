@@ -8,18 +8,20 @@ import { getDictionary, localize, type Locale } from "@/lib/i18n";
 import { isUnoptimizedImageUrl } from "@/lib/image";
 import { formatMonthYear, cn } from "@/lib/utils";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
+import { useOptionalLocale } from "@/components/providers/locale-provider";
 import { useOptionalHiringLens } from "@/components/public/hiring-lens-provider";
 import { Badge, Card, SectionHeader, Tag } from "@/components/ui/primitives";
 
 export function ExperienceSection({
   experiences,
-  locale,
+  locale: initialLocale,
   activeRole: initialActiveRole,
 }: {
   experiences: Experience[];
   locale: Locale;
   activeRole: HiringRole | null;
 }) {
+  const locale = useOptionalLocale()?.locale ?? initialLocale;
   const lensCtx = useOptionalHiringLens();
   const activeRole = lensCtx ? lensCtx.activeRole : initialActiveRole;
   if (experiences.length === 0) return null;

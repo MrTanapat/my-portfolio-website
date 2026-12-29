@@ -1,7 +1,9 @@
 import { mkdir, unlink, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
+import { unstable_cache } from "next/cache";
 import { StorageProviderType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { PUBLIC_CACHE_TAG } from "@/lib/public-data";
 import { slugify } from "@/lib/utils";
 import {
   MEDIA_FOLDERS,
@@ -68,7 +70,16 @@ export function isGoogleDriveConfigured(): boolean {
 // Native Fetch Google Drive REST API v3 Client (Node 22/24/26+ compatible)
 // Avoids legacy gaxios/node-fetch@2 Gunzip ERR_STREAM_PREMATURE_CLOSE on Node 26
 // ============================================================================
-let cachedAccessToken: { token: string; expiresAtMs: number } | null = null;
+interface CachedAccessToken {
+  token: string;
+  expiresAtMs: number;
+}
+
+const gdriveGlobal = globalThis as typeof globalThis & {
+  __gdriveCachedAccessToken?: CachedAccessToken | null;
+  __gdriveAccessTokenPromise?: Promise<string> | null;
+};
+
 let cachedFolderId: string | null = null;
 const cachedSubfolderPromises = new Map<string, Promise<string>>();
 
@@ -87,46 +98,57 @@ async function readDriveJson<T>(res: Response): Promise<T | null> {
 }
 
 async function getGoogleDriveAccessToken(): Promise<string> {
-  if (
-    cachedAccessToken &&
-    cachedAccessToken.expiresAtMs > Date.now() + 60_000
-  ) {
-    return cachedAccessToken.token;
+  const cached = gdriveGlobal.__gdriveCachedAccessToken;
+  if (cached && cached.expiresAtMs > Date.now() + 60_000) {
+    return cached.token;
   }
 
-  const res = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Accept: "application/json",
-    },
-    body: new URLSearchParams({
-      client_id: process.env.GOOGLE_DRIVE_CLIENT_ID!.trim(),
-      client_secret: process.env.GOOGLE_DRIVE_CLIENT_SECRET!.trim(),
-      refresh_token: process.env.GOOGLE_DRIVE_REFRESH_TOKEN!.trim(),
-      grant_type: "refresh_token",
-    }),
-  });
-
-  const data = (await res.json()) as {
-    access_token?: string;
-    expires_in?: number;
-    error?: string;
-    error_description?: string;
-  };
-
-  if (!res.ok || !data.access_token) {
-    throw new Error(
-      `Google Drive OAuth refresh failed: ${data.error_description || data.error || res.status}`
-    );
+  if (gdriveGlobal.__gdriveAccessTokenPromise) {
+    return gdriveGlobal.__gdriveAccessTokenPromise;
   }
 
-  cachedAccessToken = {
-    token: data.access_token,
-    expiresAtMs: Date.now() + (data.expires_in ?? 3500) * 1000,
-  };
+  const promise = (async () => {
+    try {
+      const res = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Accept: "application/json",
+        },
+        body: new URLSearchParams({
+          client_id: process.env.GOOGLE_DRIVE_CLIENT_ID!.trim(),
+          client_secret: process.env.GOOGLE_DRIVE_CLIENT_SECRET!.trim(),
+          refresh_token: process.env.GOOGLE_DRIVE_REFRESH_TOKEN!.trim(),
+          grant_type: "refresh_token",
+        }),
+      });
 
-  return data.access_token;
+      const data = (await res.json()) as {
+        access_token?: string;
+        expires_in?: number;
+        error?: string;
+        error_description?: string;
+      };
+
+      if (!res.ok || !data.access_token) {
+        throw new Error(
+          `Google Drive OAuth refresh failed: ${data.error_description || data.error || res.status}`
+        );
+      }
+
+      gdriveGlobal.__gdriveCachedAccessToken = {
+        token: data.access_token,
+        expiresAtMs: Date.now() + (data.expires_in ?? 3500) * 1000,
+      };
+
+      return data.access_token;
+    } finally {
+      gdriveGlobal.__gdriveAccessTokenPromise = null;
+    }
+  })();
+
+  gdriveGlobal.__gdriveAccessTokenPromise = promise;
+  return promise;
 }
 
 async function ensureDrivePortfolioFolder(accessToken: string): Promise<string> {
@@ -416,14 +438,22 @@ function resolveLocalMediaPath(localPath: string): string | null {
   return resolved;
 }
 
+const getCachedMediaAssetById = unstable_cache(
+  async (assetId: string) => {
+    return prisma.mediaAsset.findUnique({
+      where: { id: assetId },
+    });
+  },
+  ["public-media-asset-by-id"],
+  { revalidate: 3600, tags: [PUBLIC_CACHE_TAG] }
+);
+
 export async function fetchMediaContent(assetId: string): Promise<{
   buffer: Buffer;
   mimeType: string;
   fileName: string;
 } | null> {
-  const asset = await prisma.mediaAsset.findUnique({
-    where: { id: assetId },
-  });
+  const asset = await getCachedMediaAssetById(assetId);
 
   if (!asset) return null;
 

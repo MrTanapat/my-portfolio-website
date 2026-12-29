@@ -1,5 +1,6 @@
 import { LogLevel, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getCachedSiteContextData } from "@/lib/public-data";
 import { hashIp } from "@/lib/utils";
 
 const BOT_UA_REGEX =
@@ -86,10 +87,7 @@ export async function trackAnalyticsEvent(params: {
       return { recorded: false, reason: "bot_filtered" };
     }
 
-    const config = await prisma.siteConfig.findUnique({
-      where: { id: "default" },
-      select: { enableVisitorTracking: true, logRetentionDays: true },
-    });
+    const { config } = await getCachedSiteContextData();
 
     if (config && !config.enableVisitorTracking) {
       return { recorded: false, reason: "tracking_disabled" };
