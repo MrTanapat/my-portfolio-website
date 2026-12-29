@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Anuphan, Bai_Jamjuree, JetBrains_Mono } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { LOCALE_COOKIE_NAME } from "@/lib/i18n";
 import { getCachedSiteContextData } from "@/lib/public-data";
@@ -111,6 +112,7 @@ export default async function RootLayout({
     >
       <body className="min-h-screen flex flex-col">
         <ThemeProvider defaultTheme={defaultTheme}>{children}</ThemeProvider>
+        <SpeedInsights />
       </body>
     </html>
   );

@@ -1,5 +1,4 @@
 import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getPublicSiteContext } from "@/lib/public-data";
 import { getAdminSession } from "@/lib/auth";
 import { localize } from "@/lib/i18n";
@@ -111,7 +110,6 @@ export default async function PublicSiteLayout({
         />
 
         <Analytics />
-        <SpeedInsights />
       </div>
     </LocaleProvider>
   );
